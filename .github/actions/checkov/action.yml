@@ -15,3 +15,5 @@ runs:
     - "--quiet"
     - "--compact"
     - "--skip-download"
+  env:
+    CKV_SKIP_PACKAGE_UPDATE_CHECK: "true"

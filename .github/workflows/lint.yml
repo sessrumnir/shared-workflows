@@ -106,7 +106,7 @@ jobs:
           TRIVY_DB_REPOSITORY: ${{ github.event.repository.private && vars.TRIVY_DB_REPOSITORY || '' }}
         run: >-
           trivy filesystem --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed
-          --exit-code 1 --skip-java-db-update --no-progress .
+          --exit-code 1 --skip-java-db-update --skip-version-check --disable-telemetry --no-progress .
 
   links:
     if: inputs.lychee-online-config != ''

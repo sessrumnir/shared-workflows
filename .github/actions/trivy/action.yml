@@ -16,5 +16,7 @@ runs:
     - "--skip-db-update"
     - "--skip-check-update"
     - "--offline-scan"
+    - "--skip-version-check"
+    - "--disable-telemetry"
     - "--quiet"
     - "."

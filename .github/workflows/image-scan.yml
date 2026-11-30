@@ -71,7 +71,7 @@ jobs:
           TRIVY_DB_REPOSITORY: ${{ github.event.repository.private && vars.TRIVY_DB_REPOSITORY || '' }}
         run: >-
           trivy image --image-src remote --severity HIGH,CRITICAL --ignore-unfixed
-          --exit-code 1 --no-progress "${REF}"
+          --exit-code 1 --skip-version-check --disable-telemetry --no-progress "${REF}"
 
   # One open issue tracks the published images' scan: a failed scan opens it or adds the run to it,
   # a clean one closes it.

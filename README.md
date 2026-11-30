@@ -59,8 +59,10 @@ repositories.
   caller grants `packages: read`, `issues: write` and `actions: read`.
 - `lint.yml`: the common checks, each a container action under
   `.github/actions/` with a pinned tool image and no network or Docker
-  daemon needed. Each action names its `entrypoint:` and passes literal
-  arguments with no shell syntax, as ARC's `kubernetes-novolume` mode needs;
+  daemon needed; checkov skips its update check and every trivy call in
+  this repository its version check and telemetry, so a step without DNS
+  does not wait for a resolver and no scan reports home. Each action names
+  its `entrypoint:` and passes literal arguments with no shell syntax, as ARC's `kubernetes-novolume` mode needs;
   a step writes no outputs and nothing to the workspace. The checks: file
   hygiene, actionlint, gitleaks, the Renovate config validator and
   markdownlint, then optionally hadolint on the root `Containerfile`, checkov, trivy and lychee's link check (`lychee: true`,

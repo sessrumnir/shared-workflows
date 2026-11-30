@@ -28,7 +28,7 @@ trivy() {
     --user "$(id -u):$(id -g)" --env HOME=/tmp --workdir /src \
     --volume "${PWD}:/src:ro" --volume "${RUNNER_TEMP}/trivy:/cache" \
     --volume "${TARBALL}:/image.tar:ro" \
-    "${TRIVY}" image --cache-dir /cache --input /image.tar "$@"
+    "${TRIVY}" image --cache-dir /cache --input /image.tar --skip-version-check --disable-telemetry "$@"
 }
 trivy --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress
 trivy --format spdx-json --quiet > "${OUTPUT}/sbom.spdx.json"
