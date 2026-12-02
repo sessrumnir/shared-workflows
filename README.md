@@ -15,8 +15,10 @@ repositories.
 - `collection-train.yml`: merges a waiting Release Please release after a
   green nightly run, in a collection or any other repository, when every
   check of the release pull request passed and it changes only
-  `CHANGELOG.md`, `.release-please-manifest.json`, `galaxy.yml` or a
-  `version.txt`. The App needs read access to checks.
+  `.release-please-manifest.json`, `galaxy.yml`, or a `CHANGELOG.md` or
+  `version.txt` at any depth, so one pull request may release several
+  packages; none of them may change its major version. The App needs read
+  access to checks.
 - `image-build.yml`: lint, build, test, scan and push the images under
   `images/<name>/`; `test.sh` may print `version=<x>` to tag `<x>`. The
   changed images are selected on `JOBS_RUNNER`, else `PRIVATE_RUNNER`. The

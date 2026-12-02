@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Merges the open Release Please pull request of REPO when main is still TESTED, every check of the
-# pull request's head passed, and it changes only release metadata within one major version and
-# lists no breaking change.
+# pull request's head passed, and it changes only release metadata within one major version per
+# package and lists no breaking change.
 set -euo pipefail
 
 api() {
   curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
     -H "X-GitHub-Api-Version: 2022-11-28" "${GITHUB_API_URL:-https://api.github.com}/repos/${REPO}/$1" "${@:2}"
 }
-version() {
-  api "contents/.release-please-manifest.json?ref=$1" -H "Accept: application/vnd.github.raw+json" \
-    | jq -r '.["."]'
+manifest() {
+  api "contents/.release-please-manifest.json?ref=$1" -H "Accept: application/vnd.github.raw+json"
 }
 
 prs=$(api "pulls?state=open&base=main&head=${REPO%%/*}:release-please--branches--main")
@@ -53,27 +52,41 @@ if jq -e 'any(.check_runs[]; .status != "completed")' <<< "${checks}" > /dev/nul
 fi
 compare=$(api "compare/${base}...${head}")
 files=$(jq -er 'if (.files | length) > 0 and (.files | length) < 300 then .files[].filename else error("no complete file list") end' <<< "${compare}")
-other=$(grep -v -x -E 'CHANGELOG\.md|\.release-please-manifest\.json|galaxy\.yml|(.+/)?version\.txt' <<< "${files}" || true)
+other=$(grep -v -x -E '(.+/)?CHANGELOG\.md|\.release-please-manifest\.json|galaxy\.yml|(.+/)?version\.txt' <<< "${files}" || true)
 if [ -n "${other}" ]; then
   echo "::error::#${number} changes more than release metadata: ${other//$'\n'/ }"
   exit 1
 fi
 
-old=$(version "${TESTED}")
-new=$(version "${head}")
-for v in "${old}" "${new}"; do
-  if ! [[ ${v} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "::error::release version ${v} is not MAJOR.MINOR.PATCH; merge #${number} by hand."
-    exit 1
-  fi
-done
-if [ "${old%%.*}" != "${new%%.*}" ]; then
-  echo "::notice::${old} -> ${new} is a major release; merge #${number} by hand."
-  exit 0
+# Each package whose version changes, as "<package> <old> <new>"; a new package starts from 0.0.0.
+old=$(manifest "${TESTED}")
+new=$(manifest "${head}")
+releases=$(jq -r --argjson old "${old}" \
+  'to_entries[] | select(.value != $old[.key]) | "\(.key) \($old[.key] // "0.0.0") \(.value)"' <<< "${new}")
+if [ -z "${releases}" ]; then
+  echo "::error::#${number} changes no version; merge it by hand."
+  exit 1
 fi
+summary="" versions=""
+while read -r package old new; do
+  name=${package}
+  if [ "${name}" = . ]; then name=""; fi
+  for v in "${old}" "${new}"; do
+    if ! [[ ${v} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+      echo "::error::release version ${name:+${name} }${v} is not MAJOR.MINOR.PATCH; merge #${number} by hand."
+      exit 1
+    fi
+  done
+  if [ "${old%%.*}" != "${new%%.*}" ]; then
+    echo "::notice::${name:+${name} }${old} -> ${new} is a major release; merge #${number} by hand."
+    exit 0
+  fi
+  summary+="${summary:+, }${name:+${name} }${old} -> ${new}"
+  versions+="${versions:+, }${name:+${name} }${new}"
+done <<< "${releases}"
 if jq -r '.body // ""' <<< "${pr}" | grep -q -i 'BREAKING CHANGE'; then
-  echo "::notice::${new} lists breaking changes; merge #${number} by hand."
+  echo "::notice::${versions} lists breaking changes; merge #${number} by hand."
   exit 0
 fi
 api "pulls/${number}/merge" -X PUT -d "{\"merge_method\":\"squash\",\"sha\":\"${head}\"}" > /dev/null
-echo "Merged #${number}: ${old} -> ${new}"
+echo "Merged #${number}: ${summary}"

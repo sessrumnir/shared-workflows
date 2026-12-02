@@ -158,4 +158,28 @@ release
 pr "${repo}" release-please--branches--main $'### Features\n\n* **x:** BREAKING CHANGE: y' | jq -s . | serve "${pulls}"
 check "a breaking change" "::notice::0.5.0 lists breaking changes; merge #7 by hand." no
 
+release
+echo '{".": "0.5.0"}' | serve "contents/.release-please-manifest.json?ref=${head}"
+echo '{".": "0.5.0"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
+check "no version change" "::error::#7 changes no version; merge it by hand." no
+
+release
+files a/CHANGELOG.md a/version.txt b/CHANGELOG.md b/version.txt .release-please-manifest.json \
+  | serve "compare/${base}...${head}"
+echo '{"a": "0.4.1", "b": "1.2.3", "c": "0.1.0"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
+echo '{"a": "0.5.0", "b": "1.2.4", "c": "0.1.0", "d": "0.1.0"}' \
+  | serve "contents/.release-please-manifest.json?ref=${head}"
+check "several packages" "Merged #7: a 0.4.1 -> 0.5.0, b 1.2.3 -> 1.2.4, d 0.0.0 -> 0.1.0" "${merge}"
+
+release
+echo '{"a": "0.4.1", "b": "1.2.3"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
+echo '{"a": "0.5.0", "b": "2.0.0"}' | serve "contents/.release-please-manifest.json?ref=${head}"
+check "a major release of one package" "::notice::b 1.2.3 -> 2.0.0 is a major release; merge #7 by hand." no
+
+release
+pr "${repo}" release-please--branches--main 'BREAKING CHANGE: y' | jq -s . | serve "${pulls}"
+echo '{"a": "0.4.1", "b": "1.2.3"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
+echo '{"a": "0.5.0", "b": "1.3.0"}' | serve "contents/.release-please-manifest.json?ref=${head}"
+check "breaking changes in several packages" "::notice::a 0.5.0, b 1.3.0 lists breaking changes; merge #7 by hand." no
+
 [ "${failures}" -eq 0 ] || { echo "${failures} case(s) failed"; exit 1; }
