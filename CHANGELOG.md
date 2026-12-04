@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.33.0](https://github.com/sessrumnir/shared-workflows/compare/v0.32.3...v0.33.0) (2026-12-04)
+
+
+### Features
+
+* **train:** merge a release of several packages ([#96](https://github.com/sessrumnir/shared-workflows/issues/96)) ([8a663d5](https://github.com/sessrumnir/shared-workflows/commit/8a663d57b565667499458a2e064d7c5ec2d8cc91))
+
+
+### Bug Fixes
+
+* **scan:** keep checkov and trivy from calling home ([#95](https://github.com/sessrumnir/shared-workflows/issues/95)) ([d63d3c6](https://github.com/sessrumnir/shared-workflows/commit/d63d3c66d01d8d256d3a6b153d600cc79a7d57d2)), closes [#93](https://github.com/sessrumnir/shared-workflows/issues/93)
+
 ## [0.32.3](https://github.com/sessrumnir/shared-workflows/compare/v0.32.2...v0.32.3) (2026-11-19)
 
 
