@@ -3,7 +3,7 @@ name: renovate-config-validator
 description: Renovate's validator, strict, over the repository's config
 runs:
   using: docker
-  image: docker://ghcr.io/sessrumnir/renovate-config-validator:44.176.1@sha256:de09f83503038346068606c0e11a49d35b43e7b41d34582b0800b95182673f5e
+  image: docker://ghcr.io/sessrumnir/renovate-config-validator:44.176.1@sha256:9a04d218ee2681d38b79b4d7c201fcf7978053cb05f130ea985980f720471e77
   entrypoint: /nodejs/bin/node
   args:
     - "/opt/renovate/node_modules/renovate/dist/config-validator.js"
