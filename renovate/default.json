@@ -130,8 +130,9 @@
       "automerge": false
     },
     {
-      "description": "A shared-workflow bump that cannot start (an action the organization does not allow) creates no check runs, which Renovate takes as green: these are merged by hand",
+      "description": "A shared-workflow bump that cannot start (an action the organization does not allow) creates no check runs, which Renovate takes as green: these are merged by hand, in a pull request of their own so that the other actions of the group still automerge",
       "matchDepNames": ["sessrumnir/shared-workflows"],
+      "groupName": "shared-workflows",
       "automerge": false
     }
   ]
