@@ -42,7 +42,7 @@ repo=sessrumnir/ansible-x
 tested=1111111111111111111111111111111111111111
 base=2222222222222222222222222222222222222222
 head=3333333333333333333333333333333333333333
-pulls="pulls?state=open&base=main&head=sessrumnir:release-please--branches--main"
+pulls="pulls?state=open&base=main&per_page=100"
 failures=0
 
 serve() {
@@ -75,6 +75,11 @@ release() {
   files CHANGELOG.md .release-please-manifest.json galaxy.yml | serve "compare/${base}...${head}"
   echo '{".": "0.4.1"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
   echo '{".": "0.5.0"}' | serve "contents/.release-please-manifest.json?ref=${head}"
+  config '{"release-type": "simple", "packages": {".": {"extra-files": ["galaxy.yml"]}}}'
+}
+
+config() {
+  serve "contents/release-please-config.json?ref=${tested}" <<< "$1"
 }
 
 check() {
@@ -107,11 +112,15 @@ check "two releases" "::error::several open release pull requests; merge one by 
 
 release
 pr someone/ansible-x | jq -s . | serve "${pulls}"
-check "from a fork" "::error::the release pull request does not come from ${repo}:release-please--branches--main" no
+check "from a fork" "::error::the release pull request does not come from ${repo}" no
 
 release
 pr "${repo}" other | jq -s . | serve "${pulls}"
-check "another branch" "::error::the release pull request does not come from ${repo}:release-please--branches--main" no
+check "another branch" "No release is waiting." no
+
+release
+{ pr "${repo}" other; pr "${repo}" release-please--branches--main--components--x; } | jq -s . | serve "${pulls}"
+check "a component's branch" "Merged #7: 0.4.1 -> 0.5.0" "${merge}"
 
 release
 echo '{"sha": "4444444444444444444444444444444444444444"}' | serve commits/main
@@ -139,8 +148,31 @@ files CHANGELOG.md roles/x/tasks/main.yml plugins/x.py | serve "compare/${base}.
 check "more than metadata" "::error::#7 changes more than release metadata: roles/x/tasks/main.yml plugins/x.py" no
 
 release
+files CHANGELOG.md README.md .release-please-manifest.json | serve "compare/${base}...${head}"
+check "a file the config does not name" "::error::#7 changes more than release metadata: README.md" no
+
+release
 files CHANGELOG.md .release-please-manifest.json x/version.txt | serve "compare/${base}...${head}"
+config '{"release-type": "simple", "packages": {".": {"version-file": "x/version.txt"}}}'
 check "a version file in a subdirectory" "Merged #7: 0.4.1 -> 0.5.0" "${merge}"
+
+release
+files CHANGELOG.md .release-please-manifest.json version.txt | serve "compare/${base}...${head}"
+config '{"release-type": "simple", "packages": {".": {"version-file": "x/version.txt"}}}'
+check "a version file the config does not name" "::error::#7 changes more than release metadata: version.txt" no
+
+release
+files CHANGELOG.md .release-please-manifest.json Chart.yaml README.md | serve "compare/${base}...${head}"
+config '{"release-type": "helm", "packages": {".": {"extra-files": [{"type": "generic", "path": "README.md"}]}}}'
+check "a Helm chart" "Merged #7: 0.4.1 -> 0.5.0" "${merge}"
+
+release
+files .release-please-manifest.json m/a/CHANGELOG.md m/a/README.md m/a/sub/versions.tf docs/a.md \
+  | serve "compare/${base}...${head}"
+config '{"release-type": "terraform-module", "packages": {"m/a": {"extra-files": [{"type": "generic", "path": "/docs/a.md"}]}}}'
+echo '{"m/a": "0.4.1"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
+echo '{"m/a": "0.5.0"}' | serve "contents/.release-please-manifest.json?ref=${head}"
+check "a Terraform module" "Merged #7: m/a 0.4.1 -> 0.5.0" "${merge}"
 
 release
 files | serve "compare/${base}...${head}"
@@ -166,6 +198,7 @@ check "no version change" "::error::#7 changes no version; merge it by hand." no
 release
 files a/CHANGELOG.md a/version.txt b/CHANGELOG.md b/version.txt .release-please-manifest.json \
   | serve "compare/${base}...${head}"
+config '{"release-type": "simple", "packages": {"a": {}, "b": {}, "c": {}, "d": {}}}'
 echo '{"a": "0.4.1", "b": "1.2.3", "c": "0.1.0"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
 echo '{"a": "0.5.0", "b": "1.2.4", "c": "0.1.0", "d": "0.1.0"}' \
   | serve "contents/.release-please-manifest.json?ref=${head}"

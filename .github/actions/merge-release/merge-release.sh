@@ -1,26 +1,31 @@
 #!/usr/bin/env bash
 # Merges the open Release Please pull request of REPO when main is still TESTED, every check of the
 # pull request's head passed, and it changes only release metadata within one major version per
-# package and lists no breaking change.
+# package and lists no breaking change. Release metadata is the manifest plus the files
+# release-please-config.json tells Release Please to write: each package's changelog, version
+# file of its release type and extra files.
 set -euo pipefail
 
 api() {
   curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
     -H "X-GitHub-Api-Version: 2022-11-28" "${GITHUB_API_URL:-https://api.github.com}/repos/${REPO}/$1" "${@:2}"
 }
+raw() {
+  api "contents/$1" -H "Accept: application/vnd.github.raw+json"
+}
 manifest() {
-  api "contents/.release-please-manifest.json?ref=$1" -H "Accept: application/vnd.github.raw+json"
+  raw ".release-please-manifest.json?ref=$1"
 }
 
-prs=$(api "pulls?state=open&base=main&head=${REPO%%/*}:release-please--branches--main")
+prs=$(api "pulls?state=open&base=main&per_page=100" \
+  | jq '[.[] | select(.head.ref | test("^release-please--branches--main(--components--.+)?$"))]')
 case "$(jq length <<< "${prs}")" in
   0) echo "No release is waiting."; exit 0 ;;
   1) pr=$(jq '.[0]' <<< "${prs}") ;;
   *) echo "::error::several open release pull requests; merge one by hand."; exit 1 ;;
 esac
-if [ "$(jq -r '.head.repo.full_name' <<< "${pr}")" != "${REPO}" ] \
-  || [ "$(jq -r '.head.ref' <<< "${pr}")" != release-please--branches--main ]; then
-  echo "::error::the release pull request does not come from ${REPO}:release-please--branches--main"
+if [ "$(jq -r '.head.repo.full_name' <<< "${pr}")" != "${REPO}" ]; then
+  echo "::error::the release pull request does not come from ${REPO}"
   exit 1
 fi
 number=$(jq -r .number <<< "${pr}")
@@ -52,7 +57,21 @@ if jq -e 'any(.check_runs[]; .status != "completed")' <<< "${checks}" > /dev/nul
 fi
 compare=$(api "compare/${base}...${head}")
 files=$(jq -er 'if (.files | length) > 0 and (.files | length) < 300 then .files[].filename else error("no complete file list") end' <<< "${compare}")
-other=$(grep -v -x -E '(.+/)?CHANGELOG\.md|\.release-please-manifest\.json|galaxy\.yml|(.+/)?version\.txt' <<< "${files}" || true)
+release_files=$(raw "release-please-config.json?ref=${TESTED}" | jq -r '
+  def re: gsub("(?<c>[.^$*+?()\\[\\]{}|\\\\])"; "\\\(.c)");
+  "\\.release-please-manifest\\.json",
+  (. as $c | .packages | to_entries[] | .value as $p
+    | (if .key == "." then "" else (.key | sub("/+$"; "") | re) + "/" end) as $dir
+    | def opt($k; $d): $p[$k] // $c[$k] // $d;
+    $dir + (opt("changelog-path"; "CHANGELOG.md") | re),
+    (opt("extra-files"; [])[] | if type == "string" then . else .path end
+      | if startswith("/") then ltrimstr("/") | re else $dir + re end),
+    (opt("release-type"; "node") as $type
+      | if $type == "simple" then $dir + (opt("version-file"; "version.txt") | re)
+        elif $type == "helm" then $dir + "Chart\\.yaml"
+        elif $type == "terraform-module" then $dir + "(.+/)?(README\\.md|readme\\.md|versions\\.tf|versions\\.tf\\.json|metadata\\.yaml)"
+        else empty end))')
+other=$(grep -v -x -E -f <(echo "${release_files}") <<< "${files}" || true)
 if [ -n "${other}" ]; then
   echo "::error::#${number} changes more than release metadata: ${other//$'\n'/ }"
   exit 1
