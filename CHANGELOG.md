@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.33.1](https://github.com/sessrumnir/shared-workflows/compare/v0.33.0...v0.33.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **lint:** drop the trivy DB cache, which never saved ([#100](https://github.com/sessrumnir/shared-workflows/issues/100)) ([490b4d0](https://github.com/sessrumnir/shared-workflows/commit/490b4d0f8db800137f3a3371939c3d779b522c4c))
+* **renovate:** shared-workflows pins get a pull request of their own ([#99](https://github.com/sessrumnir/shared-workflows/issues/99)) ([10b68ac](https://github.com/sessrumnir/shared-workflows/commit/10b68ac77ac69500b2384259c3d70e65eb4bff75))
+
 ## [0.33.0](https://github.com/sessrumnir/shared-workflows/compare/v0.32.3...v0.33.0) (2026-12-04)
 
 
