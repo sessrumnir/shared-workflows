@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.2](https://github.com/sessrumnir/shared-workflows/compare/v0.33.1...v0.33.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **train:** release a Helm chart, a Terraform module and a component's branch ([#102](https://github.com/sessrumnir/shared-workflows/issues/102)) ([1b002cd](https://github.com/sessrumnir/shared-workflows/commit/1b002cd11757d7139dddf12e9c48b4647127b2b4))
+
 ## [0.33.1](https://github.com/sessrumnir/shared-workflows/compare/v0.33.0...v0.33.1) (2026-12-06)
 
 
