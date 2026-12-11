@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0](https://github.com/sessrumnir/shared-workflows/compare/v0.33.2...v0.34.0) (2026-12-11)
+
+
+### Features
+
+* VEX statements in every trivy scan, and lockfile findings on pull requests only when new ([#105](https://github.com/sessrumnir/shared-workflows/issues/105)) ([480efcc](https://github.com/sessrumnir/shared-workflows/commit/480efcc156568a5258db3cea65afd7ed121f37e7))
+
 ## [0.33.2](https://github.com/sessrumnir/shared-workflows/compare/v0.33.1...v0.33.2) (2026-12-07)
 
 
