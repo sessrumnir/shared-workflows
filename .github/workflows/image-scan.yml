@@ -51,7 +51,7 @@ jobs:
       matrix:
         image: ${{ fromJSON(needs.images.outputs.images) }}
     container:
-      image: ghcr.io/sessrumnir/trivy:0.76.2@sha256:edcb2fa7300ce71cd29ffb6d65fade680a459c56064188e0e07b03ff5a9f2ab3
+      image: ghcr.io/sessrumnir/trivy:0.77.0@sha256:749dd6e3e777d7ea5a7da51d871f220b0fbb9fe0ed36f2ebde4095a791cc769b
     defaults:
       run:
         shell: sh
