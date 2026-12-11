@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 5
     runs-on: ${{ vars.JOBS_RUNNER || vars.PRIVATE_RUNNER }}
     container:
-      image: ghcr.io/sessrumnir/python-uv:3.14.10@sha256:8123303ccc1ffca8b351e175b85c6ba5ad2742512053cf3b977ee7054f623316
+      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:a1c54e471aa67614d24e4d9bd77ce65e6ebbcf3b3f6dca1c1e9cef0e93e83859
     outputs:
       images: ${{ steps.select.outputs.images }}
       # registry: with vars.CI_REGISTRY true, main hands its images to test and push through the
