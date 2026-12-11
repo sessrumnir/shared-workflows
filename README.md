@@ -78,7 +78,11 @@ repositories.
   job with its image as the job container, so it can reach GitHub, and gets
   the job's own read-only token for its online audits. `trivy-lockfiles` (on
   by default) scans the lockfiles for fixable HIGH and CRITICAL
-  vulnerabilities in a job with the trivy image as its container. It
+  vulnerabilities in a job with the trivy image as its container. It lists
+  every finding, but a pull request fails only on the findings its base does
+  not have (same file, package and vulnerability), so a finding already on
+  the base, tracked by Dependabot alerts or `image-scan.yml`, does not block
+  every pull request; a push fails on any finding. It
   downloads the DB from Trivy's default source, or for a private repository
   from the registry in the repository variable `TRIVY_DB_REPOSITORY`, on
   every run. A private repository runs these jobs on `JOBS_RUNNER`,
@@ -89,11 +93,40 @@ repositories.
 - `pr-title.yml`: requires a Conventional Commit pull request title. Runs
   where `lint.yml`'s checks run.
 
+A finding that is present but not exploitable is recorded as an OpenVEX
+statement in the calling repository's `.vex/<name>.json`, reviewed in a pull
+request like any change, instead of an ignore file. The lockfiles check, the
+image test and the image scan pass every such file to trivy as `--vex`, which
+lists the finding as suppressed instead of failing on it. Name the package with
+its version in `products`, such as `pkg:pypi/mcp@1.29.0`: a later version is
+not covered and is scanned again.
+
+```json
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/<owner>/<repo>/blob/main/.vex/<name>.json",
+  "author": "<owner>",
+  "timestamp": "2026-12-11T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-…" },
+      "products": [{ "@id": "pkg:pypi/<package>@<version>" }],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Why the vulnerable code never runs here."
+    }
+  ]
+}
+```
+
 The workflows keep their decisions out of the YAML: each is a bash script
 beside a composite action under `.github/actions/`, and `tests/` runs the
 scripts directly.
 
 - `select-images`: the images a push or pull request rebuilds.
+- `lockfiles`: `lint.yml`'s lockfile scan and, on a pull request, the findings
+  its base does not have. POSIX sh, as the trivy image has no bash.
 - `select-checks`: what a `collection-ci.yml` run needs (skip, lint, fast or
   full) and which Molecule scenarios.
 - `merge-release`: `collection-train.yml`'s checks before it merges a

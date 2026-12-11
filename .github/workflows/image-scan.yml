@@ -56,15 +56,25 @@ jobs:
       run:
         shell: sh
     steps:
+      # For the repository's OpenVEX statements in .vex/*.json, which mark findings as not affected.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: trivy
         env:
           REF: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ inputs.tag }}
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ github.token }}
           TRIVY_DB_REPOSITORY: ${{ github.event.repository.private && vars.TRIVY_DB_REPOSITORY || '' }}
-        run: >-
-          trivy image --image-src remote --severity HIGH,CRITICAL --ignore-unfixed
-          --exit-code 1 --skip-version-check --disable-telemetry --no-progress "${REF}"
+        run: |
+          set --
+          for file in .vex/*.json; do
+            if [ -f "${file}" ]; then
+              set -- "$@" --vex "${file}"
+            fi
+          done
+          trivy image --image-src remote --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            --skip-version-check --disable-telemetry --no-progress --show-suppressed "$@" "${REF}"
 
   # One open issue tracks the published images' scan: a failed scan opens it or adds the run to it,
   # a clean one closes it.

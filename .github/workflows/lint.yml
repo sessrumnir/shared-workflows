@@ -94,12 +94,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: trivy
+          path: head
+      # A pull request also checks out its base, so it fails only on the findings it adds.
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: $/.github/actions/lockfiles
         env:
           TRIVY_DB_REPOSITORY: ${{ github.event.repository.private && vars.TRIVY_DB_REPOSITORY || '' }}
-        run: >-
-          trivy filesystem --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed
-          --exit-code 1 --skip-java-db-update --skip-version-check --disable-telemetry --no-progress .
+        with:
+          head: head
+          base: ${{ github.event_name == 'pull_request' && 'base' || '' }}
 
   links:
     if: inputs.lychee-online-config != ''

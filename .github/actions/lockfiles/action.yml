@@ -1,0 +1,19 @@
+---
+name: lockfiles
+description: trivy's vulnerability scan of the lockfiles; with a base checkout, fails only on findings the base does not have
+inputs:
+  head:
+    description: Checkout to scan
+    required: true
+  base:
+    description: Checkout of the pull request's base; empty to fail on every finding
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: sh
+      env:
+        HEAD_DIR: ${{ inputs.head }}
+        BASE_DIR: ${{ inputs.base }}
+      run: sh "${GITHUB_ACTION_PATH}/lockfiles.sh"

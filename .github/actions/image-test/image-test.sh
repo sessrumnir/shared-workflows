@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Lints DIRECTORY/Containerfile with hadolint, runs DIRECTORY/test.sh on REF:stable, scans TARBALL
-# with trivy for fixable HIGH and CRITICAL findings, and writes the version test.sh printed
+# with trivy for fixable HIGH and CRITICAL findings that no .vex/*.json statement marks as not
+# affected, and writes the version test.sh printed
 # (version=<x>) and an SPDX SBOM to OUTPUT. The GHCR login lives in a throwaway Docker config that
 # is gone before any repository code runs.
 set -euo pipefail
@@ -30,5 +31,12 @@ trivy() {
     --volume "${TARBALL}:/image.tar:ro" \
     "${TRIVY}" image --cache-dir /cache --input /image.tar --skip-version-check --disable-telemetry "$@"
 }
-trivy --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress
+# The repository's OpenVEX statements in .vex/*.json mark findings as not affected.
+vex=()
+for file in .vex/*.json; do
+  if [ -f "${file}" ]; then
+    vex+=(--vex "${file}")
+  fi
+done
+trivy --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress --show-suppressed "${vex[@]}"
 trivy --format spdx-json --quiet > "${OUTPUT}/sbom.spdx.json"
