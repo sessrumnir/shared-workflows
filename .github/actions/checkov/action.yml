@@ -3,7 +3,7 @@ name: checkov
 description: checkov over the checkout
 runs:
   using: docker
-  image: docker://ghcr.io/sessrumnir/checkov:3.3.27@sha256:ea2c2ba2788872484947b5eefb41b5106bc42b98373c3d5f2f074ca3518ec8ba
+  image: docker://ghcr.io/sessrumnir/checkov:3.4.14@sha256:d9ff008234c254172c1531435f7c107a69b5f5c7b450cd08ffed1085931b2de8
   entrypoint: /usr/local/bin/checkov
   args:
     - "--directory"
