@@ -77,6 +77,12 @@
       "groupName": "github-actions"
     },
     {
+      "description": "Job containers, services and docker:// steps carry a digest: the jobs runner set admits no image without one",
+      "matchManagers": ["github-actions"],
+      "matchDatasources": ["docker"],
+      "pinDigests": true
+    },
+    {
       "matchManagers": ["pip-compile", "pep621"],
       "groupName": "python tooling"
     },
