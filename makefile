@@ -37,7 +37,8 @@ scripts:
 
 secrets:
 ifdef PUSHED
-	git log --patch --unified=0 --no-ext-diff $(PUSHED) --not --remotes | $(CHECK) --interactive $(GITLEAKS) stdin --redact --no-banner
+	$(CHECK) --volume "$(GIT_COMMON_DIR):$(GIT_COMMON_DIR):ro" $(GITLEAKS) git --redact --no-banner \
+		--log-opts="$(PUSHED) --not --remotes" .
 else
 	$(CHECK) $(GITLEAKS) dir --redact --no-banner .
 endif
