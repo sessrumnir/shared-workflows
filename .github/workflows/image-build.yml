@@ -192,8 +192,8 @@ jobs:
       matrix:
         image: ${{ fromJSON(needs.changes.outputs.images) }}
     env:
-      COSIGN: ghcr.io/${{ github.repository_owner }}/cosign:3.1.6@sha256:ea8aef6c3ff1c2e4c1f17d8ce218eaf2896ad9a7ca7d1dfbf9569e805ef408a3
-      CRANE: ghcr.io/${{ github.repository_owner }}/crane:0.22.1@sha256:ea068c4328f557d0f58c0b9bb0ce4a06ba4ed93093f9a2f727e368db4f59a57a
+      COSIGN: ghcr.io/${{ github.repository_owner }}/cosign:3.1.6@sha256:114f932b642ac12887e553bd65029dc238cfc700ece052fd71e0fb9740220ceb
+      CRANE: ghcr.io/${{ github.repository_owner }}/crane:0.22.1@sha256:53e8f0307eb982cde514b13cb3d3335a986a401ea31be07cfa47c3bbbc83fa63
     steps:
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
