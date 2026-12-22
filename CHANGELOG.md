@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/sessrumnir/shared-workflows/compare/v0.34.0...v0.35.0) (2026-12-22)
+
+
+### Features
+
+* **collection-ci:** run named Molecule scenarios on a larger runner ([#112](https://github.com/sessrumnir/shared-workflows/issues/112)) ([b4c1e27](https://github.com/sessrumnir/shared-workflows/commit/b4c1e2748d592af574f8d67993ec56940b118ab4))
+
 ## [0.34.0](https://github.com/sessrumnir/shared-workflows/compare/v0.33.2...v0.34.0) (2026-12-11)
 
 
