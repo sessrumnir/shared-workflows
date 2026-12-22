@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.1](https://github.com/sessrumnir/shared-workflows/compare/v0.35.0...v0.35.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **collection-release:** build the release tag, not the pushed commit ([#116](https://github.com/sessrumnir/shared-workflows/issues/116)) ([8065bf2](https://github.com/sessrumnir/shared-workflows/commit/8065bf2aecefe1f54e4cacfa21671599802b1c76))
+
 ## [0.35.0](https://github.com/sessrumnir/shared-workflows/compare/v0.34.0...v0.35.0) (2026-12-22)
 
 
