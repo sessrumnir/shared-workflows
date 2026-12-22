@@ -3,7 +3,7 @@ name: trivy
 description: trivy's secret and misconfiguration scan, offline
 runs:
   using: docker
-  image: docker://ghcr.io/sessrumnir/trivy:0.77.0@sha256:749dd6e3e777d7ea5a7da51d871f220b0fbb9fe0ed36f2ebde4095a791cc769b
+  image: docker://ghcr.io/sessrumnir/trivy:0.77.0@sha256:1fec1176c6c1ad15e216acd1e4f905086bd4bb9834e625f9f29bd3630d16a67d
   entrypoint: /usr/local/bin/trivy
   args:
     - "filesystem"

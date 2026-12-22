@@ -3,7 +3,7 @@ name: files
 description: merge conflict markers, YAML syntax, final newlines and trailing whitespace in every text file
 runs:
   using: docker
-  image: docker://ghcr.io/sessrumnir/pre-commit-hooks:6.0.0@sha256:345c4e91914d9c059794d59b11d568b2103f617f39113e3df34044cc2ca0e46f
+  image: docker://ghcr.io/sessrumnir/pre-commit-hooks:6.0.0@sha256:71db0426c0f617a567084797ddbe516fd53eac77746bbfc0c08aa9625095954d
   entrypoint: /usr/local/bin/python3
   env:
     GIT_CONFIG_COUNT: "1"

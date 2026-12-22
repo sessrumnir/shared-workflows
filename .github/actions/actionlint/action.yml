@@ -3,5 +3,5 @@ name: actionlint
 description: actionlint over the workflows
 runs:
   using: docker
-  image: docker://ghcr.io/sessrumnir/actionlint:1.7.12@sha256:1129f2b04fb4575cba41791fa88acf6f2ea125ece264a0a46bcaba49577ebc74
+  image: docker://ghcr.io/sessrumnir/actionlint:1.7.12@sha256:0c4f949b60d0145a1f34cd271c46143e6f713c4e811898e592123e6ac8931c34
   entrypoint: /usr/local/bin/actionlint

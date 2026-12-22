@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: ${{ inputs.timeout-minutes }}
     runs-on: ${{ github.event.repository.private && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
     container:
-      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:a1c54e471aa67614d24e4d9bd77ce65e6ebbcf3b3f6dca1c1e9cef0e93e83859
+      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:36e069e58dda04cfc4ac8bd60fff4be0e19152cbd158d3055eda29b6a3da0114
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,7 +86,7 @@ jobs:
     timeout-minutes: ${{ inputs.timeout-minutes }}
     runs-on: ${{ github.event.repository.private && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
     container:
-      image: ghcr.io/sessrumnir/trivy:0.77.0@sha256:749dd6e3e777d7ea5a7da51d871f220b0fbb9fe0ed36f2ebde4095a791cc769b
+      image: ghcr.io/sessrumnir/trivy:0.77.0@sha256:1fec1176c6c1ad15e216acd1e4f905086bd4bb9834e625f9f29bd3630d16a67d
     defaults:
       run:
         shell: sh
