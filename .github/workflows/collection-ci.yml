@@ -28,6 +28,11 @@ on:
       molecule-scenarios:
         type: string
         default: ""
+      # A JSON list of the scenarios that need a larger runner. They run on
+      # LARGE_RUNNER where the repository sets it, the others on PRIVATE_RUNNER.
+      large-scenarios:
+        type: string
+        default: "[]"
       # The collection's own lint make targets, run where the private
       # collections are mirrored; lint.yml runs the common checks.
       make-targets:
@@ -173,7 +178,10 @@ jobs:
       && needs.changes.outputs.mode == 'full'
       && needs.changes.outputs.scenarios != '[]'
     timeout-minutes: 75
-    runs-on: ${{ (github.event.repository.private || github.event_name == 'schedule') && vars.PRIVATE_RUNNER || 'ubuntu-latest' }}
+    runs-on: >-
+      ${{ (github.event.repository.private || github.event_name == 'schedule')
+      && (contains(fromJSON(inputs.large-scenarios), matrix.scenario) && vars.LARGE_RUNNER || vars.PRIVATE_RUNNER)
+      || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
