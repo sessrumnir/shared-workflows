@@ -124,7 +124,7 @@ jobs:
       matrix:
         image: ${{ fromJSON(needs.changes.outputs.images) }}
     env:
-      HADOLINT: ghcr.io/${{ github.repository_owner }}/hadolint:2.15.1@sha256:885bc2912d5a8b39632328017e4480a4e238df05d8365a11bb4d1fb7fa546f2c
+      HADOLINT: ghcr.io/${{ github.repository_owner }}/hadolint:2.15.1@sha256:9df99263c36affa11a32f851886589a419cb9f143feb825aac456f7de001dbe1
       TRIVY: ghcr.io/${{ github.repository_owner }}/trivy:0.77.0@sha256:1fec1176c6c1ad15e216acd1e4f905086bd4bb9834e625f9f29bd3630d16a67d
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

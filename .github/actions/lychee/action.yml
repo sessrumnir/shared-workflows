@@ -12,7 +12,7 @@ inputs:
     default: "**/*.md"
 runs:
   using: docker
-  image: docker://ghcr.io/sessrumnir/lychee:0.24.2@sha256:84366688ef2333488daf3a5ce18d3165700636669dfc43b3ddf3b6a478e6cfdd
+  image: docker://ghcr.io/sessrumnir/lychee:0.24.2@sha256:44b982697762af057b34e1928c90e303381f9b31a49ec06f0df8134f06a0b4c4
   entrypoint: /usr/local/bin/lychee
   args:
     - "--no-progress"

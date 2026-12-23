@@ -68,7 +68,7 @@ jobs:
     timeout-minutes: ${{ inputs.timeout-minutes }}
     runs-on: ${{ github.event.repository.private && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
     container:
-      image: ghcr.io/sessrumnir/zizmor:1.31.1@sha256:5f519512a3d498d385da72897b9b3e3d04d4d1ef3a20d5ffba2e7f6da3671207
+      image: ghcr.io/sessrumnir/zizmor:1.31.1@sha256:6aba70f2a81b945bae420ba2a54d79f63c310a3b7ee01b39952c68ce8fd4aa39
     defaults:
       run:
         shell: sh

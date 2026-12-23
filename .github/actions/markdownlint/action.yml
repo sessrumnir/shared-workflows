@@ -3,7 +3,7 @@ name: markdownlint
 description: markdownlint over every Markdown file but the changelog
 runs:
   using: docker
-  image: docker://ghcr.io/sessrumnir/markdownlint:0.50.0@sha256:25ebe507e41505215024c044024f90c686208997045a3c17cbbd3d5410e7bae1
+  image: docker://ghcr.io/sessrumnir/markdownlint:0.50.1@sha256:2c9054b5f70c5a8775f8e16b3028f1a18b756fba0552c03c41005d0bec307c18
   entrypoint: /nodejs/bin/node
   args:
     - "/opt/markdownlint/node_modules/markdownlint-cli/markdownlint.js"
