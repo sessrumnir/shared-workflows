@@ -15,7 +15,8 @@ repositories.
   a collection release; the tarball reaches the publish job through the
   Actions cache.
 - `collection-train.yml`: merges a waiting Release Please release after a
-  green nightly run, in a collection or any other repository, when every
+  green nightly run, in a collection or any other repository, when the
+  release pull request's branch contains the tested commit, every
   check of the release pull request passed and it changes only
   `.release-please-manifest.json` and the files `release-please-config.json`
   has Release Please write: each package's changelog, its `extra-files`,

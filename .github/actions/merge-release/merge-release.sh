@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Merges the open Release Please pull request of REPO when main is still TESTED, every check of the
-# pull request's head passed, and it changes only release metadata within one major version per
-# package and lists no breaking change. Release metadata is the manifest plus the files
-# release-please-config.json tells Release Please to write: each package's changelog, version
-# file of its release type and extra files.
+# Merges the open Release Please pull request of REPO when main is still TESTED, the pull request's
+# branch contains TESTED, every check of its head passed, and it changes only release metadata
+# within one major version per package and lists no breaking change. Release metadata is the
+# manifest plus the files release-please-config.json tells Release Please to write: each package's
+# changelog, version file of its release type and extra files.
 set -euo pipefail
 
 api() {
@@ -29,11 +29,15 @@ if [ "$(jq -r '.head.repo.full_name' <<< "${pr}")" != "${REPO}" ]; then
   exit 1
 fi
 number=$(jq -r .number <<< "${pr}")
-base=$(jq -r .base.sha <<< "${pr}")
 head=$(jq -r .head.sha <<< "${pr}")
 
 if [ "$(api commits/main | jq -r .sha)" != "${TESTED}" ]; then
   echo "::notice::main moved after ${TESTED} was tested; the next run releases #${number}."
+  exit 0
+fi
+compare=$(api "compare/${TESTED}...${head}")
+if ! jq -e '.behind_by == 0' <<< "${compare}" > /dev/null; then
+  echo "::notice::#${number} does not contain ${TESTED}, which was tested; the next run releases it."
   exit 0
 fi
 checks=$(api "commits/${head}/check-runs?per_page=100")
@@ -55,7 +59,6 @@ if jq -e 'any(.check_runs[]; .status != "completed")' <<< "${checks}" > /dev/nul
   echo "::notice::the checks of #${number} are still running; the next run releases it."
   exit 0
 fi
-compare=$(api "compare/${base}...${head}")
 files=$(jq -er 'if (.files | length) > 0 and (.files | length) < 300 then .files[].filename else error("no complete file list") end' <<< "${compare}")
 release_files=$(raw "release-please-config.json?ref=${TESTED}" | jq -r '
   def re: gsub("(?<c>[.^$*+?()\\[\\]{}|\\\\])"; "\\\(.c)");
