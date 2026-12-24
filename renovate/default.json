@@ -15,6 +15,7 @@
     "automerge": true
   },
   "platformAutomerge": false,
+  "rebaseWhen": "conflicted",
   "pre-commit": {
     "enabled": true
   },
