@@ -23,8 +23,8 @@ on:
         type: boolean
         default: false
       # A JSON list. Each scenario runs as its own job; `molecule` passes when
-      # all of them do. Empty: every extensions/molecule/*/molecule.yml that
-      # does not bring its own driver (those are the Vagrant VMs).
+      # all of them do. Empty: every extensions/molecule/*/molecule.yml but
+      # those on the Vagrant driver.
       molecule-scenarios:
         type: string
         default: ""

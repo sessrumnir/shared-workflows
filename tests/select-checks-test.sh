@@ -74,7 +74,7 @@ scenarios='["../x"]'
 check "a list with a path" "::error::molecule-scenarios must be a JSON list of up to 50 distinct scenario names" full "" ""
 scenarios=${listed}
 
-# Without a list, every scenario that runs on the shared Docker driver.
+# Without a list, every scenario but the Vagrant VMs.
 git -C "${repo}" checkout -q -B discover "${base}"
 rm -r "${repo}/extensions/molecule/kea_dhcp" "${repo}/extensions/molecule/kea_dhcp_container"
 for scenario in default frr vm; do
@@ -92,5 +92,38 @@ all='mode: full, scenarios: ["default","frr"]'
 check "discovered scenarios" "${all}" full "" ""
 check "discovered, one role" 'mode: full, scenarios: ["default","frr"]' auto false feat/x roles/frr/tasks/main.yml
 check "discovered, a VM scenario directory" "${all}" auto false feat/x extensions/molecule/vm/converge.yml
+
+# Scenarios that no role is named after, one of them on Molecule's own default driver.
+git -C "${repo}" checkout -q -B unmanaged "${base}"
+rm -r "${repo}/extensions/molecule/default" "${repo}/extensions/molecule/frr"
+for scenario in lab render; do
+  mkdir -p "${repo}/extensions/molecule/${scenario}"
+  echo --- > "${repo}/extensions/molecule/${scenario}/molecule.yml"
+done
+printf 'driver:\n  name: default\n  options:\n    managed: false\nplatforms:\n  - name: vagrant\n' \
+  >> "${repo}/extensions/molecule/render/molecule.yml"
+git -C "${repo}" add -A
+git -C "${repo}" -c user.name=t -c user.email=t@example.com commit -q -m unmanaged
+base=$(git -C "${repo}" rev-parse HEAD)
+all='mode: full, scenarios: ["lab","render"]'
+check "discovered, the default driver" "${all}" full "" ""
+check "role that no scenario matches" "${all}" auto false feat/x roles/frr/tasks/main.yml
+check "role that no scenario matches, and a scenario directory" "${all}" auto false feat/x \
+  extensions/molecule/render/verify.yml roles/frr/tasks/main.yml
+check "only the scenario directory" 'mode: full, scenarios: ["render"]' auto false feat/x extensions/molecule/render/verify.yml
+none="::error::no Molecule scenario selected, but these can run here: lab render"
+scenarios='[]'
+check "an empty list in a full run" "${none}" full "" ""
+check "an empty list without Molecule" "mode: fast, scenarios: []" fast "" ""
+check "an empty list, docs only" "mode: lint, scenarios: []" auto false feat/x README.md
+check "an empty list, a role" "${none}" auto false feat/x roles/frr/tasks/main.yml
+scenarios=''
+
+git -C "${repo}" checkout -q -B vms "${base}"
+rm -r "${repo}/extensions/molecule/lab" "${repo}/extensions/molecule/render"
+git -C "${repo}" add -A
+git -C "${repo}" -c user.name=t -c user.email=t@example.com commit -q -m vms
+base=$(git -C "${repo}" rev-parse HEAD)
+check "only VM scenarios" "mode: full, scenarios: []" full "" ""
 
 [ "${failures}" -eq 0 ] || { echo "${failures} case(s) failed"; exit 1; }

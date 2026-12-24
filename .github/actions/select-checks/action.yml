@@ -22,7 +22,7 @@ inputs:
     required: false
     default: ""
   scenarios:
-    description: JSON list of Molecule scenarios; empty for every one on the shared Docker driver
+    description: JSON list of Molecule scenarios; empty for every one but the Vagrant VMs
     required: false
     default: ""
 outputs:
