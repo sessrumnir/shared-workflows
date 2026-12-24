@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.2](https://github.com/sessrumnir/shared-workflows/compare/v0.35.1...v0.35.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **select-checks:** run every scenario that needs no Vagrant VM ([#119](https://github.com/sessrumnir/shared-workflows/issues/119)) ([741b540](https://github.com/sessrumnir/shared-workflows/commit/741b5406b320969306eee2847f3f51c3d9a31717))
+
 ## [0.35.1](https://github.com/sessrumnir/shared-workflows/compare/v0.35.0...v0.35.1) (2026-12-22)
 
 
