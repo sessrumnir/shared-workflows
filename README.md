@@ -10,7 +10,9 @@ repositories.
   collection's own lint, `make-targets` (default `checkov ansible-lint`),
   runs on `PRIVATE_RUNNER` beside the private collections it may need. The
   Molecule scenarios in `large-scenarios` run on `LARGE_RUNNER` where the
-  repository sets it, the others on `PRIVATE_RUNNER`.
+  repository sets it, those in `vm-scenarios`, which create their VMs
+  through the Kubernetes API, on `VM_RUNNER`, the others on
+  `PRIVATE_RUNNER`.
 - `collection-release.yml`: Release Please, then build, checksum and attest
   a collection release; the tarball reaches the publish job through the
   Actions cache.
