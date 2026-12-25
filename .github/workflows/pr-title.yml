@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 5
     runs-on: ${{ github.event.repository.private && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
     container:
-      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:36e069e58dda04cfc4ac8bd60fff4be0e19152cbd158d3055eda29b6a3da0114
+      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:0f1189e1cc4c48ae14a106366d2a8fec9d2ea8152a246b7dea914c2a5ffe6b0e
     defaults:
       run:
         shell: bash
