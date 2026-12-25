@@ -155,6 +155,8 @@ jobs:
           output: ${{ runner.temp }}/image
       - name: Lint, test, scan and describe
         uses: $/.github/actions/image-test
+        env:
+          TRIVY_SERVER: ${{ github.event.repository.private && vars.TRIVY_SERVER || '' }}
         with:
           directory: ${{ inputs.directory == '.' && matrix.image || format('{0}/{1}', inputs.directory, matrix.image) }}
           ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}

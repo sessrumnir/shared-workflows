@@ -23,10 +23,15 @@ fi
 mkdir -p "${OUTPUT}"
 printf '%s' "${version}" > "${OUTPUT}/version"
 
+sandbox=(--rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges
+  --user "$(id -u):$(id -g)" --env HOME=/tmp)
+# In the trivy image, so that the check takes the scan's own way to the server.
+server=$(docker run "${sandbox[@]}" --interactive --env TRIVY_SERVER --entrypoint sh "${TRIVY}" -s \
+  < "$(dirname "$0")/../trivy-server/trivy-server.sh")
+
 mkdir -p "${RUNNER_TEMP}/trivy"
 trivy() {
-  docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
-    --user "$(id -u):$(id -g)" --env HOME=/tmp --workdir /src \
+  docker run "${sandbox[@]}" --workdir /src \
     --volume "${PWD}:/src:ro" --volume "${RUNNER_TEMP}/trivy:/cache" \
     --volume "${TARBALL}:/image.tar:ro" \
     "${TRIVY}" image --cache-dir /cache --input /image.tar --skip-version-check --disable-telemetry "$@"
@@ -38,5 +43,6 @@ for file in .vex/*.json; do
     vex+=(--vex "${file}")
   fi
 done
-trivy --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress --show-suppressed "${vex[@]}"
+trivy --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress --show-suppressed \
+  --server "${server}" "${vex[@]}"
 trivy --format spdx-json --quiet > "${OUTPUT}/sbom.spdx.json"

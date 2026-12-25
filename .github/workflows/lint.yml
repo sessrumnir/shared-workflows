@@ -105,6 +105,7 @@ jobs:
       - uses: $/.github/actions/lockfiles
         env:
           TRIVY_DB_REPOSITORY: ${{ github.event.repository.private && vars.TRIVY_DB_REPOSITORY || '' }}
+          TRIVY_SERVER: ${{ github.event.repository.private && vars.TRIVY_SERVER || '' }}
         with:
           head: head
           base: ${{ github.event_name == 'pull_request' && 'base' || '' }}

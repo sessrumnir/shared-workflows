@@ -60,21 +60,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The scheduled scan never uses the server: every job that scans with it can write to its cache.
       - name: trivy
+        uses: $/.github/actions/image-scan
         env:
-          REF: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ inputs.tag }}
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ github.token }}
           TRIVY_DB_REPOSITORY: ${{ github.event.repository.private && vars.TRIVY_DB_REPOSITORY || '' }}
-        run: |
-          set --
-          for file in .vex/*.json; do
-            if [ -f "${file}" ]; then
-              set -- "$@" --vex "${file}"
-            fi
-          done
-          trivy image --image-src remote --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-            --skip-version-check --disable-telemetry --no-progress --show-suppressed "$@" "${REF}"
+          TRIVY_SERVER: ${{ github.event.repository.private && github.event_name != 'schedule' && vars.TRIVY_SERVER || '' }}
+        with:
+          ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ inputs.tag }}
+          token: ${{ github.token }}
 
   # One open issue tracks the published images' scan: a failed scan opens it or adds the run to it,
   # a clean one closes it.
