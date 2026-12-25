@@ -55,8 +55,9 @@ pr() {
     '{number: 7, body: $body, base: {sha: $base}, head: {sha: $head, ref: $ref, repo: {full_name: $repo}}}'
 }
 
+# What the release branch changes after the tested commit, which it contains.
 files() {
-  jq -cn '{files: [$ARGS.positional[] | {filename: .}]}' --args "$@"
+  jq -cn '{behind_by: 0, files: [$ARGS.positional[] | {filename: .}]}' --args "$@"
 }
 
 # Check runs as name:status:conclusion triples.
@@ -72,7 +73,7 @@ release() {
   pr | jq -s . | serve "${pulls}"
   echo "{\"sha\": \"${tested}\"}" | serve commits/main
   checks lint:completed:success molecule:completed:skipped title:completed:neutral
-  files CHANGELOG.md .release-please-manifest.json galaxy.yml | serve "compare/${base}...${head}"
+  files CHANGELOG.md .release-please-manifest.json galaxy.yml | serve "compare/${tested}...${head}"
   echo '{".": "0.4.1"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
   echo '{".": "0.5.0"}' | serve "contents/.release-please-manifest.json?ref=${head}"
   config '{"release-type": "simple", "packages": {".": {"extra-files": ["galaxy.yml"]}}}'
@@ -127,6 +128,11 @@ echo '{"sha": "4444444444444444444444444444444444444444"}' | serve commits/main
 check "main moved" "::notice::main moved after ${tested} was tested; the next run releases #7." no
 
 release
+files CHANGELOG.md .release-please-manifest.json galaxy.yml | jq -c '.behind_by = 1' | serve "compare/${tested}...${head}"
+check "a release branch behind the tested commit" \
+  "::notice::#7 does not contain ${tested}, which was tested; the next run releases it." no
+
+release
 checks
 check "no checks" "::error::#7 has no checks on ${head}; merge it by hand once they are green." no
 
@@ -144,38 +150,38 @@ checks lint:completed:success molecule:queued:
 check "checks still running" "::notice::the checks of #7 are still running; the next run releases it." no
 
 release
-files CHANGELOG.md roles/x/tasks/main.yml plugins/x.py | serve "compare/${base}...${head}"
+files CHANGELOG.md roles/x/tasks/main.yml plugins/x.py | serve "compare/${tested}...${head}"
 check "more than metadata" "::error::#7 changes more than release metadata: roles/x/tasks/main.yml plugins/x.py" no
 
 release
-files CHANGELOG.md README.md .release-please-manifest.json | serve "compare/${base}...${head}"
+files CHANGELOG.md README.md .release-please-manifest.json | serve "compare/${tested}...${head}"
 check "a file the config does not name" "::error::#7 changes more than release metadata: README.md" no
 
 release
-files CHANGELOG.md .release-please-manifest.json x/version.txt | serve "compare/${base}...${head}"
+files CHANGELOG.md .release-please-manifest.json x/version.txt | serve "compare/${tested}...${head}"
 config '{"release-type": "simple", "packages": {".": {"version-file": "x/version.txt"}}}'
 check "a version file in a subdirectory" "Merged #7: 0.4.1 -> 0.5.0" "${merge}"
 
 release
-files CHANGELOG.md .release-please-manifest.json version.txt | serve "compare/${base}...${head}"
+files CHANGELOG.md .release-please-manifest.json version.txt | serve "compare/${tested}...${head}"
 config '{"release-type": "simple", "packages": {".": {"version-file": "x/version.txt"}}}'
 check "a version file the config does not name" "::error::#7 changes more than release metadata: version.txt" no
 
 release
-files CHANGELOG.md .release-please-manifest.json Chart.yaml README.md | serve "compare/${base}...${head}"
+files CHANGELOG.md .release-please-manifest.json Chart.yaml README.md | serve "compare/${tested}...${head}"
 config '{"release-type": "helm", "packages": {".": {"extra-files": [{"type": "generic", "path": "README.md"}]}}}'
 check "a Helm chart" "Merged #7: 0.4.1 -> 0.5.0" "${merge}"
 
 release
 files .release-please-manifest.json m/a/CHANGELOG.md m/a/README.md m/a/sub/versions.tf docs/a.md \
-  | serve "compare/${base}...${head}"
+  | serve "compare/${tested}...${head}"
 config '{"release-type": "terraform-module", "packages": {"m/a": {"extra-files": [{"type": "generic", "path": "/docs/a.md"}]}}}'
 echo '{"m/a": "0.4.1"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
 echo '{"m/a": "0.5.0"}' | serve "contents/.release-please-manifest.json?ref=${head}"
 check "a Terraform module" "Merged #7: m/a 0.4.1 -> 0.5.0" "${merge}"
 
 release
-files | serve "compare/${base}...${head}"
+files | serve "compare/${tested}...${head}"
 check "no file list" "jq: error (at <stdin>:1): no complete file list" no
 
 release
@@ -197,7 +203,7 @@ check "no version change" "::error::#7 changes no version; merge it by hand." no
 
 release
 files a/CHANGELOG.md a/version.txt b/CHANGELOG.md b/version.txt .release-please-manifest.json \
-  | serve "compare/${base}...${head}"
+  | serve "compare/${tested}...${head}"
 config '{"release-type": "simple", "packages": {"a": {}, "b": {}, "c": {}, "d": {}}}'
 echo '{"a": "0.4.1", "b": "1.2.3", "c": "0.1.0"}' | serve "contents/.release-please-manifest.json?ref=${tested}"
 echo '{"a": "0.5.0", "b": "1.2.4", "c": "0.1.0", "d": "0.1.0"}' \
