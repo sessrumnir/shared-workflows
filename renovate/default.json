@@ -73,8 +73,10 @@
   ],
   "packageRules": [
     {
+      "description": "Pinned Actions: one grouped pull request per repository a night",
       "matchManagers": ["github-actions"],
-      "groupName": "github-actions"
+      "groupName": "github-actions",
+      "schedule": ["before 6am"]
     },
     {
       "description": "Job containers, services and docker:// steps carry a digest: the jobs runner set admits no image without one",
@@ -85,6 +87,12 @@
     {
       "matchManagers": ["pip-compile", "pep621"],
       "groupName": "python tooling"
+    },
+    {
+      "description": "Galaxy collections often release on the same day and each bump runs every test: their minor and patch updates share one pull request per repository",
+      "matchDatasources": ["galaxy-collection"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "galaxy collections"
     },
     {
       "description": "Pre-commit hooks release several times a day: one grouped PR per repository in the weekly window",
@@ -115,9 +123,10 @@
       "schedule": ["at any time"]
     },
     {
+      "description": "Shared workflows may release several times a day and every bump runs the caller's whole CI: the callers get one pull request a night, and a tick on the dependency dashboard starts an urgent one sooner",
       "matchDepNames": ["sessrumnir/shared-workflows"],
       "minimumReleaseAge": null,
-      "schedule": ["at any time"]
+      "schedule": ["before 6am"]
     },
     {
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
