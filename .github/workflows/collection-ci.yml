@@ -33,6 +33,11 @@ on:
       large-scenarios:
         type: string
         default: "[]"
+      # A JSON list of the scenarios that create their VMs through the
+      # Kubernetes API. They run on VM_RUNNER, whose pods may do that.
+      vm-scenarios:
+        type: string
+        default: "[]"
       # The collection's own lint make targets, run where the private
       # collections are mirrored; lint.yml runs the common checks.
       make-targets:
@@ -188,7 +193,9 @@ jobs:
     timeout-minutes: 75
     runs-on: >-
       ${{ (github.event.repository.private || github.event_name == 'schedule')
-      && (contains(fromJSON(inputs.large-scenarios), matrix.scenario) && vars.LARGE_RUNNER || vars.PRIVATE_RUNNER)
+      && (contains(fromJSON(inputs.vm-scenarios), matrix.scenario) && vars.VM_RUNNER
+      || contains(fromJSON(inputs.large-scenarios), matrix.scenario) && vars.LARGE_RUNNER
+      || vars.PRIVATE_RUNNER)
       || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
