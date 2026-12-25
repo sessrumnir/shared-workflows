@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.36.0](https://github.com/sessrumnir/shared-workflows/compare/v0.35.2...v0.36.0) (2026-12-25)
+
+
+### Features
+
+* **collection-ci:** check the managed header of the files the roles … ([#125](https://github.com/sessrumnir/shared-workflows/issues/125)) ([309d7b1](https://github.com/sessrumnir/shared-workflows/commit/309d7b1ca1a14974e5d4312b3b4fabe7c670e7f1))
+* **collection-ci:** run the scenarios in vm-scenarios on VM_RUNNER ([#126](https://github.com/sessrumnir/shared-workflows/issues/126)) ([501608b](https://github.com/sessrumnir/shared-workflows/commit/501608b73296e59b123527d218b72ad280795a34))
+* scan for vulnerabilities with a trivy server when one answers ([#128](https://github.com/sessrumnir/shared-workflows/issues/128)) ([cf5b5f8](https://github.com/sessrumnir/shared-workflows/commit/cf5b5f8922960a66c5afe6bd0f510b1b67196092))
+
+
+### Bug Fixes
+
+* **markdownlint:** ignore the changelog of every package ([#121](https://github.com/sessrumnir/shared-workflows/issues/121)) ([519f198](https://github.com/sessrumnir/shared-workflows/commit/519f1988576029f7b44bc324ddcf2e7ac83ba349))
+* **merge-release:** release only a branch that contains the tested co… ([#122](https://github.com/sessrumnir/shared-workflows/issues/122)) ([05cd999](https://github.com/sessrumnir/shared-workflows/commit/05cd9990d25a49803515c53d2201c53a17fe2ffc))
+* **renovate:** nightly batches for shared workflows and Actions, one … ([#123](https://github.com/sessrumnir/shared-workflows/issues/123)) ([eee39eb](https://github.com/sessrumnir/shared-workflows/commit/eee39eba140f86618e237a4f46e485c18c3fed32))
+* **renovate:** rebase a pull request only when it conflicts ([#124](https://github.com/sessrumnir/shared-workflows/issues/124)) ([e58e4c5](https://github.com/sessrumnir/shared-workflows/commit/e58e4c57dc434af7a92536279bfdcd0d5c5975b1))
+* **renovate:** rebase pull requests on the newest main again ([#131](https://github.com/sessrumnir/shared-workflows/issues/131)) ([79fafac](https://github.com/sessrumnir/shared-workflows/commit/79faface0429a5593fc4cbb6d9696982f0b84cd8))
+
 ## [0.35.2](https://github.com/sessrumnir/shared-workflows/compare/v0.35.1...v0.35.2) (2026-12-24)
 
 
