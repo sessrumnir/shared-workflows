@@ -59,7 +59,9 @@ env:
 jobs:
   changes:
     timeout-minutes: 5
-    runs-on: ${{ (github.event.repository.private || github.event_name == 'schedule') && vars.PRIVATE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event.repository.private || github.event_name == 'schedule') && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
+    container:
+      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:c4f652c0ffae7a34b95608db5bd1a7285d166c97d34dec7660a4b9c6b0eb8c1d
     outputs:
       mode: ${{ steps.select.outputs.mode }}
       scenarios: ${{ steps.select.outputs.scenarios }}
