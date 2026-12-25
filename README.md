@@ -64,9 +64,10 @@ repositories.
   (input `tag`) of every image under `images/<name>/` with trivy, with no
   build: a fixable finding is fixed by a version bump in a pull request.
   Every scan downloads the trivy DB; a private repository may pull it from
-  `TRIVY_DB_REPOSITORY`. One open issue tracks the result: a failed scan
-  opens it or comments the failed images on it, a clean one closes it. The
-  caller grants `packages: read`, `issues: write` and `actions: read`.
+  `TRIVY_DB_REPOSITORY`. Only a run that is not scheduled uses a
+  [Trivy server](#trivy-server). One open issue tracks the result: a failed
+  scan opens it or comments the failed images on it, a clean one closes it.
+  The caller grants `packages: read`, `issues: write` and `actions: read`.
 - `lint.yml`: the common checks, each a container action under
   `.github/actions/` with a pinned tool image and no network or Docker
   daemon needed; checkov skips its update check and every trivy call in
@@ -90,7 +91,8 @@ repositories.
   every pull request; a push fails on any finding. It
   downloads the DB from Trivy's default source, or for a private repository
   from the registry in the repository variable `TRIVY_DB_REPOSITORY`, on
-  every run. A private repository runs these jobs on `JOBS_RUNNER`,
+  every run, unless `TRIVY_SERVER` names a [Trivy server](#trivy-server).
+  A private repository runs these jobs on `JOBS_RUNNER`,
   a runner that starts each step as its own container
   without Docker (ARC's Kubernetes container mode), or on `PRIVATE_RUNNER`
   where that is unset; public ones on GitHub-hosted runners. `make-targets`
@@ -132,6 +134,9 @@ scripts directly.
 - `select-images`: the images a push or pull request rebuilds.
 - `lockfiles`: `lint.yml`'s lockfile scan and, on a pull request, the findings
   its base does not have. POSIX sh, as the trivy image has no bash.
+- `image-scan`: `image-scan.yml`'s scan of one published image, POSIX sh too.
+- `trivy-server`: no action, only the script with which `lockfiles`,
+  `image-scan` and `image-test` ask whether the trivy server answers.
 - `select-checks`: what a `collection-ci.yml` run needs (skip, lint, fast or
   full) and which Molecule scenarios.
 - `managed-header`: fails `collection-ci.yml` when a file under a role's
@@ -158,6 +163,25 @@ jobs:
 ```
 
 Inputs and secrets are declared at the top of each workflow.
+
+### Trivy server
+
+Without a server every vulnerability scan downloads trivy's database and
+unpacks 2 GB of it. A private repository whose runners reach a
+`trivy server` names it in the repository variable `TRIVY_SERVER`, such as
+`http://trivy.example.com:4954`; the lockfiles check, the image test and the
+image scan then send it what they found and get the findings back. VEX files,
+severities and the comparison with the base stay with the job.
+
+- Before the scan the job asks the server's `/healthz`. Without an answer
+  within 5 seconds it prints a warning and scans standalone, as without the
+  variable.
+- A server that goes away during the scan fails the job; a rerun scans again.
+- Every job that uses the server can also write to its scan cache. The
+  scheduled run of `image-scan.yml` therefore always scans standalone.
+- The secret and misconfiguration scan and the SBOM never use it, and a scan
+  that finds a JAR still downloads the Java database.
+- Run the server with the version of the pinned `trivy` image.
 
 ## Renovate presets
 
