@@ -1,0 +1,8 @@
+---
+name: managed-header
+description: Every file a collection's roles install names its role in the managed header, where the file type has comments
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: bash "${GITHUB_ACTION_PATH}/managed-header.sh"

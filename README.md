@@ -132,6 +132,12 @@ scripts directly.
   its base does not have. POSIX sh, as the trivy image has no bash.
 - `select-checks`: what a `collection-ci.yml` run needs (skip, lint, fast or
   full) and which Molecule scenarios.
+- `managed-header`: fails `collection-ci.yml` when a file under a role's
+  `files/` or `templates/` lacks the line `Managed by <role>. Do not edit by
+  hand: the next Ansible run overwrites changes.` in its first 15 lines. JSON,
+  keys, certificates and templates that another file includes are skipped;
+  `copy` with `content:` is not covered. `managed-header: false` turns it off
+  for a collection that renders device configuration.
 - `merge-release`: `collection-train.yml`'s checks before it merges a
   release.
 - `ci-registry`: logs in to the mounted robot's registry and masks its host.

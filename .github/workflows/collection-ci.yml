@@ -38,6 +38,11 @@ on:
       make-targets:
         type: string
         default: checkov ansible-lint
+      # Every file under roles/*/files and roles/*/templates carries the managed header; false for a
+      # collection whose templates render device configuration, which keeps no comments.
+      managed-header:
+        type: boolean
+        default: true
       # auto: a pull request, selected from its diff. fast: everything but
       # Molecule. full: everything.
       mode:
@@ -102,6 +107,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Managed header
+        if: inputs.managed-header
+        uses: $/.github/actions/managed-header
       - &app-token
         name: Create a GitHub App token for private sessrumnir collections
         id: app
