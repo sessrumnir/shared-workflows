@@ -192,6 +192,9 @@ The collection preset releases a `galaxy.yml` change as a `fix`. Write each
 dependency range as the tested major in bare majors, `>=14,<15`: minor
 releases leave it alone, and a major update writes `>=15,<16`, while
 `>=14.0.0,<15.0.0` would become `>=15.0.0,<15.1.0`.
+The new major is read from the release tags in
+`ansible-collections/<namespace>.<name>` on GitHub; a collection whose
+repository has another name needs a rule in the preset.
 
 A collection installed from git in `requirements.yml` or `collections.yml`
 is pinned by commit, with the release tag as a comment. The default preset
