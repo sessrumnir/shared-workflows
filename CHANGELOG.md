@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.0](https://github.com/sessrumnir/shared-workflows/compare/v0.36.0...v0.37.0) (2026-12-29)
+
+
+### Features
+
+* **renovate:** update collections pinned by commit and tag ([#133](https://github.com/sessrumnir/shared-workflows/issues/133)) ([abcd21d](https://github.com/sessrumnir/shared-workflows/commit/abcd21d3ec15cbc99a572526f82a2eae989b58a4))
+
 ## [0.36.0](https://github.com/sessrumnir/shared-workflows/compare/v0.35.2...v0.36.0) (2026-12-25)
 
 
