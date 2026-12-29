@@ -33,11 +33,21 @@ on:
       large-scenarios:
         type: string
         default: "[]"
+      # A JSON list of the scenarios that create their VMs through the
+      # Kubernetes API. They run on VM_RUNNER, whose pods may do that.
+      vm-scenarios:
+        type: string
+        default: "[]"
       # The collection's own lint make targets, run where the private
       # collections are mirrored; lint.yml runs the common checks.
       make-targets:
         type: string
         default: checkov ansible-lint
+      # Every file under roles/*/files and roles/*/templates carries the managed header; false for a
+      # collection whose templates render device configuration, which keeps no comments.
+      managed-header:
+        type: boolean
+        default: true
       # auto: a pull request, selected from its diff. fast: everything but
       # Molecule. full: everything.
       mode:
@@ -61,7 +71,7 @@ jobs:
     timeout-minutes: 5
     runs-on: ${{ (github.event.repository.private || github.event_name == 'schedule') && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
     container:
-      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:c4f652c0ffae7a34b95608db5bd1a7285d166c97d34dec7660a4b9c6b0eb8c1d
+      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:0f1189e1cc4c48ae14a106366d2a8fec9d2ea8152a246b7dea914c2a5ffe6b0e
     outputs:
       mode: ${{ steps.select.outputs.mode }}
       scenarios: ${{ steps.select.outputs.scenarios }}
@@ -104,11 +114,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Managed header
+        if: inputs.managed-header
+        uses: $/.github/actions/managed-header
       - &app-token
         name: Create a GitHub App token for private sessrumnir collections
         id: app
         if: inputs.private-collections != ''
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ inputs.app-client-id }}
           private-key: ${{ secrets.app-private-key }}
@@ -182,7 +195,9 @@ jobs:
     timeout-minutes: 75
     runs-on: >-
       ${{ (github.event.repository.private || github.event_name == 'schedule')
-      && (contains(fromJSON(inputs.large-scenarios), matrix.scenario) && vars.LARGE_RUNNER || vars.PRIVATE_RUNNER)
+      && (contains(fromJSON(inputs.vm-scenarios), matrix.scenario) && vars.VM_RUNNER
+      || contains(fromJSON(inputs.large-scenarios), matrix.scenario) && vars.LARGE_RUNNER
+      || vars.PRIVATE_RUNNER)
       || 'ubuntu-latest' }}
     strategy:
       fail-fast: false

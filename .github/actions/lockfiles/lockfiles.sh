@@ -12,6 +12,10 @@ if [ -n "${BASE_DIR:-}" ]; then
   base=$(cd "${BASE_DIR}" && pwd)
 fi
 
+# Once for all scans, so that head and base are compared with the same database.
+TRIVY_SERVER=$(sh "$(dirname "$0")/../trivy-server/trivy-server.sh")
+export TRIVY_SERVER
+
 # The VEX paths become separate words, so they may hold only these characters.
 vex=""
 for file in "${head}"/.vex/*.json; do

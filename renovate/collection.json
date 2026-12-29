@@ -23,6 +23,28 @@
       "matchManagers": ["ansible-galaxy"],
       "matchFileNames": ["galaxy.yml"],
       "semanticCommitType": "fix"
+    },
+    {
+      "description": "The galaxy.yml ranges follow the release tags on GitHub, like the pins: a new major moves pin and range in one pull request",
+      "matchManagers": ["ansible-galaxy"],
+      "matchFileNames": ["galaxy.yml"],
+      "overrideDatasource": "github-tags",
+      "overridePackageName": "ansible-collections/{{{depName}}}",
+      "extractVersion": "^v?(?<version>.+)$",
+      "branchTopic": "{{{replace '^.*/' '' packageName}}}-{{{newMajor}}}.x"
+    },
+    {
+      "description": "Collections whose repository has another name",
+      "matchManagers": ["ansible-galaxy"],
+      "matchFileNames": ["galaxy.yml"],
+      "matchDepNames": ["containers.podman"],
+      "overridePackageName": "containers/ansible-podman-collections"
+    },
+    {
+      "matchManagers": ["ansible-galaxy"],
+      "matchFileNames": ["galaxy.yml"],
+      "matchDepNames": ["devsec.hardening"],
+      "overridePackageName": "dev-sec/ansible-collection-hardening"
     }
   ]
 }

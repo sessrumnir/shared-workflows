@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the lockfiles action's script with a stub trivy, whose findings come from each checkout's
-# .findings file, and checks which findings fail the job and that every scan gets the VEX files.
+# .findings file, and checks which findings fail the job, that every scan gets the VEX files and
+# which scans use the trivy server.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -14,7 +15,7 @@ script=${root}/.github/actions/lockfiles/lockfiles.sh
 mkdir -p "${work}/bin"
 cat > "${work}/bin/trivy" << 'EOF'
 #!/bin/sh
-echo "$*" >> "${TRIVY_LOG}"
+echo "server=${TRIVY_SERVER:-none} $*" >> "${TRIVY_LOG}"
 findings=$(cat .findings 2> /dev/null || true)
 output="" exit_code=0
 while [ "$#" -gt 0 ]; do
@@ -33,7 +34,12 @@ if [ -n "${findings}" ] && [ "${exit_code}" = 1 ]; then
   exit 1
 fi
 EOF
-chmod +x "${work}/bin/trivy"
+cat > "${work}/bin/wget" << 'EOF'
+#!/bin/sh
+echo "wget $*" >> "${TRIVY_LOG}"
+exit "${WGET_EXIT:-0}"
+EOF
+chmod +x "${work}/bin/trivy" "${work}/bin/wget"
 
 failures=0
 
@@ -94,6 +100,28 @@ fi
 
 echo '{}' > "${work}/head/.vex/bad name.json"
 check "VEX file name with a space" 1 "::error::VEX file .vex/bad name.json" base
+
+rm -r "${work}/head/.vex"
+address=http://trivy.test:4954
+
+# scans <name> <expected server of all three scans>
+scans() {
+  if [ "$(grep -c "^server=$2 " "${work}/trivy.log")" = 3 ] &&
+    [ "$(grep -c "^wget .*${address}/healthz$" "${work}/trivy.log")" = 1 ]; then
+    echo "ok    $1"
+  else
+    echo "FAIL  $1:"
+    sed 's/^/      /' "${work}/trivy.log"
+    failures=$((failures + 1))
+  fi
+}
+
+TRIVY_SERVER=${address} check "server that answers" 0 "Scanning with the trivy server." base
+scans "every scan uses the server, checked once" "${address}"
+
+TRIVY_SERVER=${address} WGET_EXIT=1 check "server that does not answer" 0 \
+  "::warning::The trivy server does not answer" base
+scans "every scan is standalone" none
 
 if [ "${failures}" -gt 0 ]; then
   echo "${failures} failed"

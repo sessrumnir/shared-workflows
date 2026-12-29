@@ -19,11 +19,11 @@ permissions:
 
 jobs:
   # Merges the open Release Please pull request when the full suite just passed on the current main,
-  # every check of the pull request's head passed, and it changes nothing but release metadata: the
-  # squash merge then releases exactly the tested tree plus the new version. Major releases and
-  # breaking changes stay manual: with bump-minor-pre-major a breaking change before 1.0 is only a
-  # minor bump. The App token reads the checks and merges, so the push to main starts the release
-  # workflow.
+  # the pull request's branch contains that commit, every check of its head passed, and it changes
+  # nothing but release metadata: the squash merge then releases exactly the tested tree plus the
+  # new version. Major releases and breaking changes stay manual: with bump-minor-pre-major a
+  # breaking change before 1.0 is only a minor bump. The App token reads the checks and merges, so
+  # the push to main starts the release workflow.
   release:
     if: >-
       github.ref == 'refs/heads/main'
@@ -31,11 +31,11 @@ jobs:
     timeout-minutes: 10
     runs-on: ${{ (github.event.repository.private || github.event_name == 'schedule') && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
     container:
-      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:c4f652c0ffae7a34b95608db5bd1a7285d166c97d34dec7660a4b9c6b0eb8c1d
+      image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:0f1189e1cc4c48ae14a106366d2a8fec9d2ea8152a246b7dea914c2a5ffe6b0e
     steps:
       - name: Create a GitHub App token to merge the release
         id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ inputs.app-client-id }}
           private-key: ${{ secrets.app-private-key }}

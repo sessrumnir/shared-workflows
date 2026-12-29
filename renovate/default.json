@@ -6,7 +6,7 @@
     ":semanticCommits"
   ],
   "labels": ["dependencies"],
-  "minimumReleaseAge": "7 days",
+  "minimumReleaseAge": "14 days",
   "schedule": ["before 6am on monday"],
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
@@ -57,7 +57,16 @@
       "description": "Own collections installed from git (source: git+https://…, type: git): the ansible-galaxy manager cannot update them",
       "managerFilePatterns": ["/(^|/)requirements\\.ya?ml$/"],
       "matchStrings": [
-        "source: git\\+https://github\\.com/(?<depName>sessrumnir/[\\w.-]+?)(?:\\.git)?\\n\\s+type: git\\n\\s+version: (?<currentValue>\\S+)"
+        "source: git\\+https://github\\.com/(?<depName>sessrumnir/[\\w.-]+?)(?:\\.git)?\\n\\s+type: git\\n\\s+version: (?<currentValue>v\\S+)"
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "Collections installed from git and pinned by commit, the release tag as a comment (version: <commit> # <tag>): both are updated together",
+      "managerFilePatterns": ["/(^|/)(requirements|collections)\\.ya?ml$/"],
+      "matchStrings": [
+        "source: git\\+https://github\\.com/(?<packageName>[\\w.-]+/(?<depName>[\\w.-]+?))(?:\\.git)?\\n\\s+type: git\\n\\s+version: (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "github-tags"
     },
@@ -73,8 +82,10 @@
   ],
   "packageRules": [
     {
+      "description": "Pinned Actions: one grouped pull request per repository a night",
       "matchManagers": ["github-actions"],
-      "groupName": "github-actions"
+      "groupName": "github-actions",
+      "schedule": ["before 6am"]
     },
     {
       "description": "Job containers, services and docker:// steps carry a digest: the jobs runner set admits no image without one",
@@ -87,15 +98,30 @@
       "groupName": "python tooling"
     },
     {
+      "description": "Collections often release on the same day and each bump runs every test: their minor and patch updates share one pull request per repository",
+      "matchDatasources": ["galaxy-collection"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "ansible collections"
+    },
+    {
+      "description": "The same group for the collections pinned by commit",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["github-tags"],
+      "matchFileNames": ["**/requirements.{yml,yaml}", "**/collections.{yml,yaml}"],
+      "matchPackageNames": ["!sessrumnir/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "ansible collections"
+    },
+    {
       "description": "Pre-commit hooks release several times a day: one grouped PR per repository in the weekly window",
       "matchManagers": ["pre-commit"],
       "groupName": "pre-commit hooks"
     },
     {
-      "description": "Own collections installed from git: the regex manager handles them",
+      "description": "Collections installed from git: the regex managers handle them",
       "matchManagers": ["ansible-galaxy"],
-      "matchPackageNames": ["/^git\\+https://github\\.com/sessrumnir//"],
-      "minimumReleaseAge": "7 days",
+      "matchPackageNames": ["/^git\\+https://github\\.com//"],
+      "minimumReleaseAge": "14 days",
       "enabled": false
     },
     {
@@ -115,9 +141,10 @@
       "schedule": ["at any time"]
     },
     {
+      "description": "Shared workflows may release several times a day and every bump runs the caller's whole CI: the callers get one pull request a night, and a tick on the dependency dashboard starts an urgent one sooner",
       "matchDepNames": ["sessrumnir/shared-workflows"],
       "minimumReleaseAge": null,
-      "schedule": ["at any time"]
+      "schedule": ["before 6am"]
     },
     {
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
@@ -126,6 +153,22 @@
     {
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "A collection's commit changes only with its tag: a moved tag never replaces a tested commit, and a pin may be the later commit that writes the release's version into galaxy.yml",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["github-tags"],
+      "matchFileNames": ["**/requirements.{yml,yaml}", "**/collections.{yml,yaml}"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
+    },
+    {
+      "description": "Waits for approval on the dashboard and is merged by hand, in a pull request of its own",
+      "matchDatasources": ["github-tags", "galaxy-collection"],
+      "matchPackageNames": ["ansible-collections/ansible.netcommon", "ansible-collections/cisco.nxos", "ansible.netcommon", "cisco.nxos"],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "description": "A Python minor is a language release: like a major it waits for approval on the dashboard and is merged by hand",

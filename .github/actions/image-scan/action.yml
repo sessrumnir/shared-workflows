@@ -1,0 +1,19 @@
+---
+name: image-scan
+description: trivy's vulnerability scan of one published image, straight from its registry
+inputs:
+  ref:
+    description: The image to scan, with its tag
+    required: true
+  token:
+    description: Token that may read the image's package
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: sh
+      env:
+        REF: ${{ inputs.ref }}
+        TRIVY_USERNAME: ${{ github.actor }}
+        TRIVY_PASSWORD: ${{ inputs.token }}
+      run: sh "${GITHUB_ACTION_PATH}/image-scan.sh"

@@ -1,6 +1,6 @@
 ---
 name: markdownlint
-description: markdownlint over every Markdown file but the changelog
+description: markdownlint over every Markdown file but the changelogs
 runs:
   using: docker
   image: docker://ghcr.io/sessrumnir/markdownlint:0.50.1@sha256:2c9054b5f70c5a8775f8e16b3028f1a18b756fba0552c03c41005d0bec307c18
@@ -11,5 +11,5 @@ runs:
     - "--ignore"
     - ".git"
     - "--ignore"
-    - "CHANGELOG.md"
+    - "**/CHANGELOG.md"
     - "."
