@@ -193,6 +193,16 @@ dependency range as the tested major in bare majors, `>=14,<15`: minor
 releases leave it alone, and a major update writes `>=15,<16`, while
 `>=14.0.0,<15.0.0` would become `>=15.0.0,<15.1.0`.
 
+A collection installed from git in `requirements.yml` or `collections.yml`
+is pinned by commit, with the release tag as a comment. The default preset
+updates both together:
+
+```yaml
+- source: git+https://github.com/ansible-collections/community.docker.git
+  type: git
+  version: ade613b433b4511d918141ad926b88b5c623a207 # 5.4.2
+```
+
 `make lint` validates both with `renovate-config-validator --strict
 --no-global`, as repository config, so a broken preset fails here before a
 release instead of stopping Renovate in every repository.

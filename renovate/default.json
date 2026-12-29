@@ -63,6 +63,15 @@
     },
     {
       "customType": "regex",
+      "description": "Collections installed from git and pinned by commit, the release tag as a comment (version: <commit> # <tag>): both are updated together",
+      "managerFilePatterns": ["/(^|/)(requirements|collections)\\.ya?ml$/"],
+      "matchStrings": [
+        "source: git\\+https://github\\.com/(?<packageName>[\\w.-]+/(?<depName>[\\w.-]+?))(?:\\.git)?\\n\\s+type: git\\n\\s+version: (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
       "description": "Molecule platform and test images pinned by version and digest",
       "managerFilePatterns": ["/(^|/)molecule/[^/]+/molecule\\.ya?ml$/", "/(^|/)molecule/config\\.ya?ml$/"],
       "matchStrings": [
@@ -89,10 +98,19 @@
       "groupName": "python tooling"
     },
     {
-      "description": "Galaxy collections often release on the same day and each bump runs every test: their minor and patch updates share one pull request per repository",
+      "description": "Collections often release on the same day and each bump runs every test: their minor and patch updates share one pull request per repository",
       "matchDatasources": ["galaxy-collection"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "galaxy collections"
+      "groupName": "ansible collections"
+    },
+    {
+      "description": "The same group for the collections pinned by commit",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["github-tags"],
+      "matchFileNames": ["**/requirements.{yml,yaml}", "**/collections.{yml,yaml}"],
+      "matchPackageNames": ["!sessrumnir/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "ansible collections"
     },
     {
       "description": "Pre-commit hooks release several times a day: one grouped PR per repository in the weekly window",
@@ -100,9 +118,9 @@
       "groupName": "pre-commit hooks"
     },
     {
-      "description": "Own collections installed from git: the regex manager handles them",
+      "description": "Collections installed from git: the regex managers handle them",
       "matchManagers": ["ansible-galaxy"],
-      "matchPackageNames": ["/^git\\+https://github\\.com/sessrumnir//"],
+      "matchPackageNames": ["/^git\\+https://github\\.com//"],
       "minimumReleaseAge": "7 days",
       "enabled": false
     },
@@ -135,6 +153,22 @@
     {
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Another commit for the tag a collection is pinned to means that the tag was moved: never merged without a look",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["github-tags"],
+      "matchFileNames": ["**/requirements.{yml,yaml}", "**/collections.{yml,yaml}"],
+      "matchUpdateTypes": ["digest"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Its release writes the new version into galaxy.yml one commit after the tag, and the pin is that commit",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["dev-sec/ansible-collection-hardening"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
     },
     {
       "description": "A Python minor is a language release: like a major it waits for approval on the dashboard and is merged by hand",
