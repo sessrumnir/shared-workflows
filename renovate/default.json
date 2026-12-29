@@ -57,7 +57,7 @@
       "description": "Own collections installed from git (source: git+https://…, type: git): the ansible-galaxy manager cannot update them",
       "managerFilePatterns": ["/(^|/)requirements\\.ya?ml$/"],
       "matchStrings": [
-        "source: git\\+https://github\\.com/(?<depName>sessrumnir/[\\w.-]+?)(?:\\.git)?\\n\\s+type: git\\n\\s+version: (?<currentValue>\\S+)"
+        "source: git\\+https://github\\.com/(?<depName>sessrumnir/[\\w.-]+?)(?:\\.git)?\\n\\s+type: git\\n\\s+version: (?<currentValue>v\\S+)"
       ],
       "datasourceTemplate": "github-tags"
     },
@@ -155,18 +155,10 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "Another commit for the tag a collection is pinned to means that the tag was moved: never merged without a look",
+      "description": "A collection's commit changes only with its tag: a moved tag never replaces a tested commit, and a pin may be the later commit that writes the release's version into galaxy.yml",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-tags"],
       "matchFileNames": ["**/requirements.{yml,yaml}", "**/collections.{yml,yaml}"],
-      "matchUpdateTypes": ["digest"],
-      "dependencyDashboardApproval": true,
-      "automerge": false
-    },
-    {
-      "description": "Its release writes the new version into galaxy.yml one commit after the tag, and the pin is that commit",
-      "matchManagers": ["custom.regex"],
-      "matchPackageNames": ["dev-sec/ansible-collection-hardening"],
       "matchUpdateTypes": ["digest"],
       "enabled": false
     },
