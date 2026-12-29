@@ -21,23 +21,14 @@ base=$(git -C "${repo}" rev-parse HEAD)
 scenarios='["default","frr","kea_dhcp","kea_dhcp_container"]'
 failures=0
 
-check() {
-  local name=$1 expected=$2 mode=$3 draft=$4 ref=$5
-  shift 5
-  git -C "${repo}" checkout -q -B change "${base}"
-  for file in "$@"; do
-    mkdir -p "${repo}/$(dirname "${file}")"
-    echo change >> "${repo}/${file}"
-  done
-  if [ "$#" -gt 0 ]; then
-    git -C "${repo}" add -A
-    git -C "${repo}" -c user.name=t -c user.email=t@example.com commit -q -m change
-  fi
-  local got pr_base=${base} pr_head
-  pr_head=$(git -C "${repo}" rev-parse HEAD)
-  if [ "${ref}" = push ]; then
-    pr_base='' pr_head=''
-  fi
+commit() {
+  git -C "${repo}" add -A
+  git -C "${repo}" -c user.name=t -c user.email=t@example.com commit -q -m "$1"
+}
+
+# Runs the script on the commits pr_base and pr_head and compares its last line.
+expect() {
+  local name=$1 expected=$2 mode=$3 draft=$4 ref=$5 pr_base=$6 pr_head=$7 got
   got=$(cd "${repo}" && MODE=${mode} DRAFT=${draft} HEAD_REF=${ref} BASE=${pr_base} \
     HEAD=${pr_head} SCENARIOS=${scenarios} GITHUB_OUTPUT=/dev/null \
     bash "${script}" 2>&1 | tail -n 1) || true
@@ -49,6 +40,25 @@ check() {
   fi
 }
 
+check() {
+  local name=$1 expected=$2 mode=$3 draft=$4 ref=$5
+  shift 5
+  git -C "${repo}" checkout -q -B change "${base}"
+  for file in "$@"; do
+    mkdir -p "${repo}/$(dirname "${file}")"
+    echo change >> "${repo}/${file}"
+  done
+  if [ "$#" -gt 0 ]; then
+    commit change
+  fi
+  local pr_base=${base} pr_head
+  pr_head=$(git -C "${repo}" rev-parse HEAD)
+  if [ "${ref}" = push ]; then
+    pr_base='' pr_head=''
+  fi
+  expect "${name}" "${expected}" "${mode}" "${draft}" "${ref}" "${pr_base}" "${pr_head}"
+}
+
 all="mode: full, scenarios: ${scenarios}"
 check "merge to main" "mode: fast, scenarios: []" fast "" "" roles/frr/tasks/main.yml
 check "nightly" "${all}" full "" ""
@@ -56,6 +66,9 @@ check "draft" "mode: skip, scenarios: []" auto true feat/x roles/frr/tasks/main.
 check "release pull request" "mode: lint, scenarios: []" auto false release-please--branches--main galaxy.yml
 check "docs only" "mode: lint, scenarios: []" auto false feat/x README.md docs/x.md roles/frr/README.md
 check "hook bump" "mode: lint, scenarios: []" auto false feat/x .pre-commit-config.yaml
+check "git hook and shared.mk" "mode: lint, scenarios: []" auto false feat/x .githooks/pre-push shared.mk
+check "unknown file" "${all}" auto false feat/x new.mk
+check "unknown file under tools" "${all}" auto false feat/x tools/shared.mk
 check "one role" 'mode: full, scenarios: ["default","frr"]' auto false feat/x roles/frr/tasks/main.yml
 check "role with variants" 'mode: full, scenarios: ["default","kea_dhcp","kea_dhcp_container"]' auto false feat/x roles/kea_dhcp/defaults/main.yml
 check "two roles" 'mode: full, scenarios: ["default","frr","kea_dhcp","kea_dhcp_container"]' auto false feat/x roles/frr/a roles/kea_dhcp/a
@@ -73,6 +86,45 @@ check "a list with a duplicate" "::error::molecule-scenarios must be a JSON list
 scenarios='["../x"]'
 check "a list with a path" "::error::molecule-scenarios must be a JSON list of up to 50 distinct scenario names" full "" ""
 scenarios=${listed}
+
+# Commits the given lines as a file, then checks its change to the lines on stdin.
+check_lines() {
+  local name=$1 expected=$2 file=$3 before=$4 pinned
+  git -C "${repo}" checkout -q -B change "${base}"
+  printf '%s\n' "${before}" > "${repo}/${file}"
+  commit pins
+  pinned=$(git -C "${repo}" rev-parse HEAD)
+  cat > "${repo}/${file}"
+  commit change
+  expect "${name}" "${expected}" auto false feat/x "${pinned}" "$(git -C "${repo}" rev-parse HEAD)"
+}
+
+lint="mode: lint, scenarios: []"
+old=sha256:$(printf '0%.0s' {1..64})
+new=sha256:$(printf '1%.0s' {1..64})
+pins="ANSIBLE_LINT := ghcr.io/x/ansible-lint:1.0@${old}
+VMALERT_TOOL := quay.io/x/vmalert-tool:v1.0@${old}
+MOLECULE_IMAGE := ghcr.io/x/molecule:1.0@${old}"
+check_lines "lint pins in tools.mk" "${lint}" tools.mk "${pins}" < <(sed "/LINT\|VMALERT/s/${old}/${new}/" <<< "${pins}")
+check_lines "a lint pin removed" "${lint}" tools.mk "${pins}" < <(sed 1d <<< "${pins}")
+check_lines "a Molecule pin in tools.mk" "${all}" tools.mk "${pins}" < <(sed "/MOLECULE/s/${old}/${new}/" <<< "${pins}")
+check_lines "a lint pin and a Molecule pin" "${all}" tools.mk "${pins}" <<< "${pins//${old}/${new}}"
+check_lines "a lint pin that runs a command" "${all}" tools.mk "${pins}" < <(sed "1s/:= .*/:= \$(shell id)/" <<< "${pins}")
+check_lines "a recipe in tools.mk" "${all}" tools.mk "${pins}" < <(printf '%s\ntest:\n\ttrue\n' "${pins}")
+check_lines "a comment that looks like a diff header" "${all}" tools.mk "-- a/tools.mk" <<< "ANSIBLE_LINT := x"
+check_lines "a lint pin in another file" "${all}" extensions/pins.mk "${pins}" < <(sed 1d <<< "${pins}")
+check_lines "every pin of lint.mk" "${lint}" lint.mk "$(cat "${root}/lint.mk")" \
+  < <(sed -E 's/^([A-Z_]+ := )([a-z0-9./-]+:[^ ]*@sha256:|[0-9.]+$)/\1x\2/' "${root}/lint.mk")
+
+git -C "${repo}" checkout -q -B change "${base}"
+mkdir -p "${repo}/roles/frr/files" "${repo}/docs"
+seq 50 > "${repo}/roles/frr/files/x"
+commit role
+role=$(git -C "${repo}" rev-parse HEAD)
+git -C "${repo}" mv roles/frr/files/x docs/x
+commit move
+expect "a role file moved to the docs" 'mode: full, scenarios: ["default","frr"]' auto false feat/x \
+  "${role}" "$(git -C "${repo}" rev-parse HEAD)"
 
 # Without a list, every scenario but the Vagrant VMs.
 git -C "${repo}" checkout -q -B discover "${base}"

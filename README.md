@@ -143,7 +143,9 @@ scripts directly.
 - `trivy-server`: no action, only the script with which `lockfiles`,
   `image-scan` and `image-test` ask whether the trivy server answers.
 - `select-checks`: what a `collection-ci.yml` run needs (skip, lint, fast or
-  full) and which Molecule scenarios.
+  full) and which Molecule scenarios. A pull request that only moves lint
+  pins in `tools.mk` or `lint.mk` gets lint; a pin the script does not know,
+  or any other line there, starts every scenario.
 - `managed-header`: fails `collection-ci.yml` when a file under a role's
   `files/` or `templates/` lacks the line `Managed by <role>. Do not edit by
   hand: the next Ansible run overwrites changes.` in its first 15 lines. JSON,

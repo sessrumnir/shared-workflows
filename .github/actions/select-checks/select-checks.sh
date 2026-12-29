@@ -38,7 +38,18 @@ emit() {
 
 # Files that need lint and nothing else.
 lint_only() {
-  [[ $1 =~ (\.md$|^docs/|^license$|^LICENSE$|^\.markdownlint|^\.pre-commit-config\.yaml$|^(\.github/)?renovate\.json$|^\.gitignore$|^\.gitleaks\.toml$) ]]
+  [[ $1 =~ (\.md$|^docs/|^license$|^LICENSE$|^\.markdownlint|^\.pre-commit-config\.yaml$|^\.githooks/|^shared\.mk$|^(\.github/)?renovate\.json$|^\.gitignore$|^\.gitleaks\.toml$) ]]
+}
+
+# The pins in tools.mk and lint.mk that only lint targets read, one NAME := value a line.
+lint_pin='^[+-](ACTIONLINT|ANSIBLE_LINT|CHECKOV|GITLEAKS|HADOLINT|MARKDOWNLINT|PRE_COMMIT_HOOKS|PRE_COMMIT_VERSION|RENOVATE_CONFIG_VALIDATOR|TRIVY|VMALERT_TOOL|WORKFLOW_RULES|ZIZMOR) := [A-Za-z0-9./:@_-]+$'
+
+# A pin file whose every changed line is a lint pin. Any other line may matter to Molecule.
+lint_pins_only() {
+  [[ $1 =~ ^(tools|lint)\.mk$ ]] || return 1
+  local lines
+  lines=$(git diff --unified=0 "${BASE}...${HEAD}" -- "$1" | sed '1,/^@@/d' | grep '^[+-]') || return 1
+  ! grep -qvE "${lint_pin}" <<< "${lines}"
 }
 
 # The scenarios a role change needs: default, the role's own and its variants (kea_dhcp_*).
@@ -46,13 +57,13 @@ scenarios_for_role() {
   jq -c --arg role "$1" '[.[] | select(. == "default" or . == $role or startswith($role + "_"))]' <<< "${all}"
 }
 
-# A pull request: lint alone for lint-only files; otherwise the scenarios of the touched
+# A pull request: lint alone for lint-only files and lint pins; otherwise the scenarios of the touched
 # roles or scenario directories, and every scenario for anything else, a role that no scenario
 # matches included.
 select_from_diff() {
   local needs=lint selected='[]' file add
   while IFS= read -r file; do
-    if [ -z "${file}" ] || lint_only "${file}"; then
+    if [ -z "${file}" ] || lint_only "${file}" || lint_pins_only "${file}"; then
       continue
     fi
     needs=full
@@ -69,7 +80,7 @@ select_from_diff() {
       selected=${all}
       break
     fi
-  done < <(git diff --name-only "${BASE}...${HEAD}")
+  done < <(git diff --name-only --no-renames "${BASE}...${HEAD}")
   if [ "${needs}" = lint ]; then
     emit lint '[]'
   else
