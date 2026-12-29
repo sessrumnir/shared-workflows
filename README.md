@@ -225,6 +225,12 @@ severities and the comparison with the base stay with the job.
 - `local>sessrumnir/shared-workflows//renovate/default`
 - `local>sessrumnir/shared-workflows//renovate/collection`
 
+In a collection, updates of own collections and images open before 06:00 UTC
+and only while fewer than three Renovate pull requests are open, because each
+runs every Molecule scenario. The lint images of `tools.mk` and the images
+that only Molecule uses have a pull request of their own. A tick on the
+dependency dashboard starts an urgent update sooner.
+
 The collection preset releases a `galaxy.yml` change as a `fix`. Write each
 dependency range as the tested major in bare majors, `>=14,<15`: minor
 releases leave it alone, and a major update writes `>=15,<16`, while

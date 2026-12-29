@@ -15,6 +15,28 @@
   ],
   "packageRules": [
     {
+      "description": "Own collections and images start every Molecule scenario: they open at night, and only while the repository has fewer than three open Renovate pull requests, as each merge tests the others again",
+      "matchPackageNames": ["sessrumnir/ansible-*", "ghcr.io/sessrumnir/**"],
+      "schedule": ["before 6am"],
+      "prConcurrentLimit": 3
+    },
+    {
+      "description": "The lint images start no Molecule scenario: a pull request apart from the images that do",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["tools.mk"],
+      "matchPackageNames": ["ghcr.io/sessrumnir/**"],
+      "groupName": "lint images"
+    },
+    {
+      "description": "Images that only the Molecule scenarios use: rebuilds and patches share one pull request; a minor keeps its own, as it may wait for approval",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["extensions/molecule/**"],
+      "matchPackageNames": ["!ghcr.io/sessrumnir/**"],
+      "matchUpdateTypes": ["patch", "pin", "pinDigest", "digest"],
+      "groupName": "molecule images",
+      "prConcurrentLimit": 3
+    },
+    {
       "matchFileNames": ["roles/**"],
       "semanticCommitType": "fix"
     },
