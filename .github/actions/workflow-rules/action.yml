@@ -1,0 +1,9 @@
+---
+name: workflow-rules
+description: The organization's own rules for workflows, such as a shell for every container job
+runs:
+  using: docker
+  image: docker://ghcr.io/sessrumnir/workflow-rules:0.1.0@sha256:2fa23c18d49c5e7197403d61fbaa7b88166f87a204003f4aee34fd4a3f1bd1ee
+  entrypoint: /usr/local/bin/python
+  args:
+    - "/usr/local/lib/workflow-rules/workflow_rules.py"

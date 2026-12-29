@@ -29,6 +29,7 @@ files:
 
 actions:
 	$(CHECK) $(ACTIONLINT)
+	$(CHECK) $(WORKFLOW_RULES)
 	$(CHECK) $(ZIZMOR) .
 
 # shellcheck ships in the actionlint image.

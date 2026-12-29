@@ -52,6 +52,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/files
       - uses: $/.github/actions/actionlint
+      - uses: $/.github/actions/workflow-rules
       - uses: $/.github/actions/gitleaks
       - uses: $/.github/actions/renovate-config-validator
       - uses: $/.github/actions/markdownlint

@@ -79,8 +79,9 @@ repositories.
   does not wait for a resolver and no scan reports home. Each action names
   its `entrypoint:` and passes literal arguments with no shell syntax, as ARC's `kubernetes-novolume` mode needs;
   a step writes no outputs and nothing to the workspace. The checks: file
-  hygiene, actionlint, gitleaks, the Renovate config validator and
-  markdownlint, then optionally hadolint on the root `Containerfile`, checkov, trivy and lychee's link check (`lychee: true`,
+  hygiene, actionlint, workflow-rules (a job with `container:` must set a
+  shell for its `run:` steps, which otherwise run in `sh`), gitleaks, the
+  Renovate config validator and markdownlint, then optionally hadolint on the root `Containerfile`, checkov, trivy and lychee's link check (`lychee: true`,
   configured by the repository's `.lychee.toml`, offline there).
   `lychee-online-config` names a second config with `offline = false`; a
   `links` job on a runner with network then checks the external links too,
