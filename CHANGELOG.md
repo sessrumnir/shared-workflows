@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.38.0](https://github.com/sessrumnir/shared-workflows/compare/v0.37.0...v0.38.0) (2026-12-29)
+
+
+### Features
+
+* **lint:** fail on a container job whose run steps set no shell ([#136](https://github.com/sessrumnir/shared-workflows/issues/136)) ([83bab1d](https://github.com/sessrumnir/shared-workflows/commit/83bab1d53adbec53e192b8037c300217df2f8c6c))
+
+
+### Bug Fixes
+
+* **collection:** run the jobs that need no Docker on the jobs runner ([#127](https://github.com/sessrumnir/shared-workflows/issues/127)) ([60121e0](https://github.com/sessrumnir/shared-workflows/commit/60121e028de688ae3ff98a148ebb9b03451ea293))
+
 ## [0.37.0](https://github.com/sessrumnir/shared-workflows/compare/v0.36.0...v0.37.0) (2026-12-29)
 
 
