@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.40.0](https://github.com/sessrumnir/shared-workflows/compare/v0.39.0...v0.40.0) (2026-12-29)
+
+
+### Features
+
+* **collection:** skip Molecule when only lint pins change ([#139](https://github.com/sessrumnir/shared-workflows/issues/139)) ([c69ca4f](https://github.com/sessrumnir/shared-workflows/commit/c69ca4f1e87637c700ccd34a9650a39ae64c40a7))
+* **renovate:** open Molecule-heavy collection updates at night ([#140](https://github.com/sessrumnir/shared-workflows/issues/140)) ([571d2e4](https://github.com/sessrumnir/shared-workflows/commit/571d2e45bf39a50d60a26ba20b0d46c7b6d54c94))
+
 ## [0.39.0](https://github.com/sessrumnir/shared-workflows/compare/v0.38.0...v0.39.0) (2026-12-29)
 
 
