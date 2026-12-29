@@ -163,6 +163,14 @@
       "enabled": false
     },
     {
+      "description": "Waits for approval on the dashboard and is merged by hand, in a pull request of its own",
+      "matchDatasources": ["github-tags", "galaxy-collection"],
+      "matchPackageNames": ["ansible-collections/ansible.netcommon", "ansible-collections/cisco.nxos", "ansible.netcommon", "cisco.nxos"],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
       "description": "A Python minor is a language release: like a major it waits for approval on the dashboard and is merged by hand",
       "matchDatasources": ["docker", "github-releases", "github-tags", "python-version"],
       "matchPackageNames": ["/(^|/)python(-uv)?$/", "actions/python-versions", "python/cpython"],
