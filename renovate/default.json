@@ -6,7 +6,7 @@
     ":semanticCommits"
   ],
   "labels": ["dependencies"],
-  "minimumReleaseAge": "7 days",
+  "minimumReleaseAge": "14 days",
   "schedule": ["before 6am on monday"],
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
@@ -121,7 +121,7 @@
       "description": "Collections installed from git: the regex managers handle them",
       "matchManagers": ["ansible-galaxy"],
       "matchPackageNames": ["/^git\\+https://github\\.com//"],
-      "minimumReleaseAge": "7 days",
+      "minimumReleaseAge": "14 days",
       "enabled": false
     },
     {
