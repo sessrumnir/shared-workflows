@@ -1,0 +1,5 @@
+#!/bin/sh
+for var in $(git rev-parse --local-env-vars); do
+	[ "$var" = GIT_INDEX_FILE ] || unset "$var"
+done
+exec make --no-print-directory pre-commit

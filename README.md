@@ -169,6 +169,38 @@ jobs:
 
 Inputs and secrets are declared at the top of each workflow.
 
+### lint.mk
+
+`lint.mk` holds `lint.yml`'s checks as make targets with the same pinned
+images, and the commit hook. A container action needs its image as a literal,
+so the pins stand in both places; `tests/lint-pins-test.sh` fails when they
+differ. A repository reads the file at the commit its `ci.yml` pins, so a bump
+of that commit moves CI, `make lint` and the hooks together. The makefile has:
+
+```make
+include shared.mk
+```
+
+`shared.mk` is a copy of `templates/shared.mk`:
+
+- It downloads the file once per commit into `~/.cache`; a failed download
+  stops make. `GITHUB_RAW_MIRROR` is the base URL,
+  with a final slash, of a raw proxy of `https://raw.githubusercontent.com/`.
+- `CHECKOV_ARGS`, `RENOVATE_ARGS` and `TRIVY_SKIP_DIRS` are set before the
+  include. A repository adds its own targets as prerequisites of `lint`, and
+  the fast ones of `staged`:
+
+  ```make
+  lint: ansible-lint molecule-names
+  staged: $(if $(filter extensions/molecule/%,$(STAGED_FILES)),molecule-names)
+  ```
+
+- `make hooks` turns on `.githooks`. This repository's `pre-commit`,
+  `pre-push` and `.pre-commit-config.yaml` are the ones to copy: a commit runs
+  `make staged` on the staged content, a push all of `make lint`. The commit
+  hook needs `uv`.
+- zizmor's online audits and the lockfile scan run in `lint.yml` only.
+
 ### Trivy server
 
 Without a server every vulnerability scan downloads trivy's database and
@@ -219,5 +251,5 @@ release instead of stopping Renovate in every repository.
 
 ```sh
 make lint test   # every tool in its own pinned image; needs Docker
-make hooks       # run make lint before every push
+make hooks       # run make staged before every commit and make lint before every push
 ```
