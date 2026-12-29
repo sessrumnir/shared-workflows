@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.0](https://github.com/sessrumnir/shared-workflows/compare/v0.38.0...v0.39.0) (2026-12-29)
+
+
+### Features
+
+* **lint:** share the lint targets, their pins and the commit hook as lint.mk ([#137](https://github.com/sessrumnir/shared-workflows/issues/137)) ([61e5d9c](https://github.com/sessrumnir/shared-workflows/commit/61e5d9cce846b9a3c7fa33b1f470fbc4fd34dc8b))
+
 ## [0.38.0](https://github.com/sessrumnir/shared-workflows/compare/v0.37.0...v0.38.0) (2026-12-29)
 
 
