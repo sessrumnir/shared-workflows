@@ -12,7 +12,7 @@ permissions: {}
 jobs:
   conventional:
     if: github.event_name != 'merge_group'
-    timeout-minutes: 5
+    timeout-minutes: 15
     runs-on: ${{ github.event.repository.private && (vars.JOBS_RUNNER || vars.PRIVATE_RUNNER) || 'ubuntu-latest' }}
     container:
       image: ghcr.io/sessrumnir/python-uv:3.14.11@sha256:0f1189e1cc4c48ae14a106366d2a8fec9d2ea8152a246b7dea914c2a5ffe6b0e
