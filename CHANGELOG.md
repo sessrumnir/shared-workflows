@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.1](https://github.com/sessrumnir/shared-workflows/compare/v0.40.0...v0.40.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* give jobs time for a slow container start ([#142](https://github.com/sessrumnir/shared-workflows/issues/142)) ([3137dc8](https://github.com/sessrumnir/shared-workflows/commit/3137dc8d6ac42a6a7f5ec58715397e278ea3c948))
+
 ## [0.40.0](https://github.com/sessrumnir/shared-workflows/compare/v0.39.0...v0.40.0) (2026-12-29)
 
 
