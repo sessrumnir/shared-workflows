@@ -1,6 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["local>sessrumnir/shared-workflows//renovate/default"],
+  "customDatasources": {
+    "vagrant": {
+      "defaultRegistryUrlTemplate": "https://vagrantcloud.com/api/v2/vagrant/{{packageName}}",
+      "transformTemplates": [
+        "{\"releases\": [versions[status = 'active' and 'libvirt' in providers.name].{\"version\": version, \"releaseTimestamp\": $replace(version, /^([0-9]{4})([0-9]{2})([0-9]{2}).*$/, \"$1-$2-$3T00:00:00Z\")}]}"
+      ]
+    }
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -11,9 +19,22 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Vagrant boxes of the Molecule scenarios; the version is a build date",
+      "managerFilePatterns": ["/^extensions/molecule/[^/]+/molecule\\.yml$/"],
+      "matchStrings": ["box: (?<depName>\\S+)\\n\\s+box_version: (?<currentValue>\\S+)"],
+      "datasourceTemplate": "custom.vagrant",
+      "versioningTemplate": "regex:^(?<patch>\\d{8})\\.0\\.0$"
     }
   ],
   "packageRules": [
+    {
+      "description": "Vagrant boxes: CI never boots them, so a person merges after a Vagrant run",
+      "matchDatasources": ["custom.vagrant"],
+      "automerge": false
+    },
     {
       "description": "Own collections and images start every Molecule scenario: they open at night, and only while the repository has fewer than three open Renovate pull requests, as each merge tests the others again",
       "matchPackageNames": ["sessrumnir/ansible-*", "ghcr.io/sessrumnir/**"],
