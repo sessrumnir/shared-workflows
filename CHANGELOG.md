@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.0](https://github.com/sessrumnir/shared-workflows/compare/v0.40.1...v0.41.0) (2027-01-02)
+
+
+### Features
+
+* **renovate:** update Vagrant boxes of Molecule scenarios ([#144](https://github.com/sessrumnir/shared-workflows/issues/144)) ([2c38156](https://github.com/sessrumnir/shared-workflows/commit/2c38156607b262c26ef9b12c15b29820f5858481))
+
 ## [0.40.1](https://github.com/sessrumnir/shared-workflows/compare/v0.40.0...v0.40.1) (2026-12-30)
 
 
